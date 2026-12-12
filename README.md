@@ -42,7 +42,7 @@ A student marketplace for PUP students and Lagoon sellers. Built with ASP.NET Co
 4. Save the connection string on your laptop. Use the same password as in `.env`:
 
    ```
-   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3307;Database=pupalitdb;User=root;Password=12345"
+   dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3307;Database=pupalitdb;User=root;Password=yourpassword"
    ```
 
 5. Restore the tools and create the tables:
