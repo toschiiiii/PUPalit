@@ -29,12 +29,12 @@
             </div>
             <div class="form-group">
                 <label asp-for="ItemType" class="control-label"></label>
-                <select asp-for="ItemType" class="form-control"></select>
+                <select asp-for="ItemType" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ItemType>()"></select>
                 <span asp-validation-for="ItemType" class="text-danger"></span>
             </div>
             <div class="form-group">
                 <label asp-for="Status" class="control-label"></label>
-                <select asp-for="Status" class="form-control"></select>
+                <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ListingStatus>()"></select>
                 <span asp-validation-for="Status" class="text-danger"></span>
             </div>
             <div class="form-group">
