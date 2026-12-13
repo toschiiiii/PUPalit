@@ -38,11 +38,7 @@
                 <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ListingStatus>()"></select>
                 <span asp-validation-for="Status" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="PostedAt" class="control-label"></label>
-                <input asp-for="PostedAt" class="form-control" />
-                <span asp-validation-for="PostedAt" class="text-danger"></span>
-            </div>
+            <input type="hidden" asp-for="PostedAt" />
             <div class="form-group">
                 <input type="submit" value="Save" class="btn btn-primary" />
             </div>
