@@ -54,7 +54,7 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,ItemType,Status")] Listing listing)
+        public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,Condition,ItemType,Status")] Listing listing)
         {
             if (ModelState.IsValid)
             {
@@ -87,7 +87,7 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,ItemType,Status,PostedAt")] Listing listing)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,PostedAt")] Listing listing)
         {
             if (id != listing.Id)
             {
