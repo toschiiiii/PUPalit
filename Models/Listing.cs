@@ -6,6 +6,8 @@ public enum ItemType { NonPerishable, Perishable }
 
 public enum ListingStatus { Available, Reserved, Sold }
 
+public enum ItemCondition { New, LikeNew, Good, Fair }
+
 public class Listing
 {
     public int Id { get; set; }
@@ -18,6 +20,8 @@ public class Listing
 
     [Range(0, 100000)]
     public decimal Price { get; set; }
+
+    public ItemCondition Condition { get; set; } = ItemCondition.Good;
 
     public ItemType ItemType { get; set; }
 
