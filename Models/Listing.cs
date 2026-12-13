@@ -6,7 +6,7 @@ public enum ItemType { NonPerishable, Perishable }
 
 public enum ListingStatus { Available, Reserved, Sold }
 
-public enum ItemCondition { New, LikeNew, Good, Fair }
+public enum ItemCondition { New, Good, Fair }
 
 public class Listing
 {
