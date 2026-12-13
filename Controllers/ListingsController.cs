@@ -54,11 +54,12 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,ItemType,Status,PostedAt")] Listing listing)
+        public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,ItemType,Status")] Listing listing)
         {
             if (ModelState.IsValid)
             {
                 _context.Add(listing);
+                listing.PostedAt = DateTime.UtcNow;
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
