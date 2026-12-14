@@ -22,7 +22,7 @@ namespace PUPalit.Controllers
         // GET: Listings
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Listings.ToListAsync());
+            return View(await _context.Listings.Include(l => l.Category).ToListAsync());
         }
 
         // GET: Listings/Details/5
@@ -34,6 +34,7 @@ namespace PUPalit.Controllers
             }
 
             var listing = await _context.Listings
+                .Include(l => l.Category)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (listing == null)
             {
@@ -46,6 +47,7 @@ namespace PUPalit.Controllers
         // GET: Listings/Create
         public IActionResult Create()
         {
+            ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name");
             return View();
         }
 
@@ -54,7 +56,7 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,Condition,ItemType,Status")] Listing listing)
+        public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId")] Listing listing)
         {
             if (ModelState.IsValid)
             {
@@ -63,6 +65,7 @@ namespace PUPalit.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+            ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", listing.CategoryId);
             return View(listing);
         }
 
@@ -79,6 +82,7 @@ namespace PUPalit.Controllers
             {
                 return NotFound();
             }
+            ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", listing.CategoryId);
             return View(listing);
         }
 
@@ -87,7 +91,7 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,PostedAt")] Listing listing)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,PostedAt")] Listing listing)
         {
             if (id != listing.Id)
             {
@@ -114,6 +118,7 @@ namespace PUPalit.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
+            ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", listing.CategoryId);
             return View(listing);
         }
 
