@@ -6,4 +6,21 @@ namespace PUPalit.Data;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
     public DbSet<Listing> Listings => Set<Listing>();
+
+    public DbSet<Category> Categories => Set<Category>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<Category>().HasData(
+            new Category { Id = 1, Name = "Textbooks" },
+            new Category { Id = 2, Name = "Uniforms" },
+            new Category { Id = 3, Name = "Gadgets" },
+            new Category { Id = 4, Name = "Food" },
+            new Category { Id = 5, Name = "Flowers" },
+            new Category { Id = 6, Name = "Crochet" },
+            new Category { Id = 7, Name = "Keychains" },
+            new Category { Id = 8, Name = "Other" });
+    }
 }

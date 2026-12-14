@@ -23,6 +23,11 @@ public class Listing
 
     public ItemCondition Condition { get; set; } = ItemCondition.Good;
 
+    [Display(Name = "Category")]
+    public int CategoryId { get; set; }
+
+    public Category? Category { get; set; }
+
     public ItemType ItemType { get; set; }
 
     public ListingStatus Status { get; set; } = ListingStatus.Available;
