@@ -22,6 +22,66 @@ namespace PUPalit.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("PUPalit.Models.Category", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Categories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Textbooks"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Uniforms"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Gadgets"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Food"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Flowers"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Crochet"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "Keychains"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Other"
+                        });
+                });
+
             modelBuilder.Entity("PUPalit.Models.Listing", b =>
                 {
                     b.Property<int>("Id")
@@ -29,6 +89,9 @@ namespace PUPalit.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
 
                     b.Property<int>("Condition")
                         .HasColumnType("int");
@@ -56,7 +119,20 @@ namespace PUPalit.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoryId");
+
                     b.ToTable("Listings");
+                });
+
+            modelBuilder.Entity("PUPalit.Models.Listing", b =>
+                {
+                    b.HasOne("PUPalit.Models.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
                 });
 #pragma warning restore 612, 618
         }
