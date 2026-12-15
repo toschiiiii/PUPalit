@@ -1,6 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace PUPalit.Models;
+
+public enum LookingForStatus { Open, Found, Cancelled }
 
 public class LookingForPost
 {
@@ -18,7 +21,15 @@ public class LookingForPost
     [Range(0.01, 100000)]
     public decimal? Budget { get; set; }
 
-    public bool IsFound { get; set; }
+    public LookingForStatus Status { get; set; } = LookingForStatus.Open;
 
     public DateTime CreatedAt { get; set; }
+
+    public DateTime ExpiresAt { get; set; }
+
+    [NotMapped]
+    public bool IsActive => Status == LookingForStatus.Open && ExpiresAt >= DateTime.UtcNow;
+
+    [NotMapped]
+    public bool IsExpired => Status == LookingForStatus.Open && ExpiresAt < DateTime.UtcNow;
 }
