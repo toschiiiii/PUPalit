@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;
 using PUPalit.Data;
 using PUPalit.Models;
 
@@ -11,6 +12,45 @@ namespace PUPalit.Controllers
         public ReportsController(AppDbContext context)
         {
             _context = context;
+        }
+
+        // GET: Reports
+        public async Task<IActionResult> Index()
+        {
+            return View(await _context.Reports
+                .Include(r => r.Listing)
+                .OrderByDescending(r => r.CreatedAt)
+                .ToListAsync());
+        }
+
+        // POST: Reports/Dismiss/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Dismiss(int id)
+        {
+            var report = await _context.Reports.FindAsync(id);
+            if (report != null)
+            {
+                _context.Reports.Remove(report);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: Reports/RemoveListing/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveListing(int listingId)
+        {
+            var listing = await _context.Listings.FindAsync(listingId);
+            if (listing != null)
+            {
+                _context.Listings.Remove(listing);
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(nameof(Index));
         }
 
         // GET: Reports/Create?listingId=5
