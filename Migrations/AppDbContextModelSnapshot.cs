@@ -197,7 +197,7 @@ namespace PUPalit.Migrations
 
                     b.HasIndex("ListingId");
 
-                    b.ToTable("ListingPhoto");
+                    b.ToTable("ListingPhotos");
                 });
 
             modelBuilder.Entity("PUPalit.Models.MeetupLocation", b =>

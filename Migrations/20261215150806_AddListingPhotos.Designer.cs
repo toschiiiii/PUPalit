@@ -12,7 +12,7 @@ using PUPalit.Data;
 namespace PUPalit.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261215143405_AddListingPhotos")]
+    [Migration("20261215150806_AddListingPhotos")]
     partial class AddListingPhotos
     {
         /// <inheritdoc />
@@ -200,7 +200,7 @@ namespace PUPalit.Migrations
 
                     b.HasIndex("ListingId");
 
-                    b.ToTable("ListingPhoto");
+                    b.ToTable("ListingPhotos");
                 });
 
             modelBuilder.Entity("PUPalit.Models.MeetupLocation", b =>
