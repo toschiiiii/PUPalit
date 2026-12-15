@@ -61,6 +61,11 @@ namespace PUPalit.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,Name")] Category category)
         {
+            if (await _context.Categories.AnyAsync(c => c.Name == category.Name && c.Id != category.Id))
+            {
+                ModelState.AddModelError("Name", "That category already exists.");
+            }
+
             if (ModelState.IsValid)
             {
                 _context.Add(category);
@@ -96,6 +101,11 @@ namespace PUPalit.Controllers
             if (id != category.Id)
             {
                 return NotFound();
+            }
+
+            if (await _context.Categories.AnyAsync(c => c.Name == category.Name && c.Id != category.Id))
+            {
+                ModelState.AddModelError("Name", "That category already exists.");
             }
 
             if (ModelState.IsValid)
