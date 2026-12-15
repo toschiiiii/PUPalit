@@ -1,0 +1,53 @@
+@model IEnumerable<PUPalit.Models.Message>
+
+    @{
+    ViewData["Title"] = "Messages";
+    }
+
+    <h1>Messages</h1>
+
+    <h4>@ViewData["ListingTitle"]</h4>
+    <hr />
+
+    @if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+    @if (!Model.Any())
+{
+    <p>No messages yet.</p>
+}
+else
+{
+    foreach (var item in Model)
+    {
+    <div class="mb-3">
+        <strong>@item.SenderName</strong> <small class="text-muted">@item.SentAt</small>
+        <div>@item.Body</div>
+    </div>
+    }
+}
+
+    <div class="row">
+        <div class="col-md-4">
+            <form asp-action="Create">
+                <input type="hidden" name="ListingId" value="@ViewData["ListingId"]" />
+                <div class="form-group">
+                    <label class="control-label">Your name</label>
+                    <input name="SenderName" class="form-control" maxlength="50" />
+                </div>
+                <div class="form-group">
+                    <label class="control-label">Message</label>
+                    <textarea name="Body" class="form-control" maxlength="500"></textarea>
+                </div>
+                <div class="form-group">
+                    <input type="submit" value="Send" class="btn btn-primary" />
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <a asp-controller="Listings" asp-action="Details" asp-route-id="@ViewData["ListingId"]">Back to listing</a>
+    </div>
