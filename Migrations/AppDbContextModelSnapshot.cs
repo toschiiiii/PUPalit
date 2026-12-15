@@ -124,6 +124,24 @@ namespace PUPalit.Migrations
                     b.ToTable("Listings");
                 });
 
+            modelBuilder.Entity("PUPalit.Models.MeetupLocation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MeetupLocations");
+                });
+
             modelBuilder.Entity("PUPalit.Models.Report", b =>
                 {
                     b.Property<int>("Id")
