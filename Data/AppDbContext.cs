@@ -14,6 +14,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<MeetupLocation> MeetupLocations => Set<MeetupLocation>();
 
     public DbSet<LagoonZone> LagoonZones => Set<LagoonZone>();
+  
+    public DbSet<CampusEvent> CampusEvents => Set<CampusEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
