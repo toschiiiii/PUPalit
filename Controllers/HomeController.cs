@@ -73,6 +73,7 @@ namespace PUPalit.Controllers
                 Condition = condition,
                 MinPrice = minPrice,
                 MaxPrice = maxPrice,
+                Sort = sort,
                 Categories = new SelectList(
                     await _context.Categories.OrderBy(c => c.Name == "Other").ThenBy(c => c.Name).ToListAsync(),
                     "Id", "Name", categoryId),
