@@ -82,6 +82,28 @@ namespace PUPalit.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PUPalit.Models.LagoonZone", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LagoonZones");
+                });
+
             modelBuilder.Entity("PUPalit.Models.Listing", b =>
                 {
                     b.Property<int>("Id")
