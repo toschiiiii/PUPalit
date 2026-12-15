@@ -124,6 +124,32 @@ namespace PUPalit.Migrations
                     b.ToTable("Listings");
                 });
 
+            modelBuilder.Entity("PUPalit.Models.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("Reports");
+                });
+
             modelBuilder.Entity("PUPalit.Models.Listing", b =>
                 {
                     b.HasOne("PUPalit.Models.Category", "Category")
@@ -133,6 +159,17 @@ namespace PUPalit.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("PUPalit.Models.Report", b =>
+                {
+                    b.HasOne("PUPalit.Models.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
                 });
 #pragma warning restore 612, 618
         }
