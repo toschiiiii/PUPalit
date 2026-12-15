@@ -33,4 +33,7 @@ public class Listing
     public ListingStatus Status { get; set; } = ListingStatus.Available;
 
     public DateTime PostedAt { get; set; } = DateTime.UtcNow;
+
+    // The photos of this listing (FR-LM-1)
+    public List<ListingPhoto> Photos { get; set; } = new();
 }

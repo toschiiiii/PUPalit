@@ -177,6 +177,29 @@ namespace PUPalit.Migrations
                     b.ToTable("Listings");
                 });
 
+            modelBuilder.Entity("PUPalit.Models.ListingPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("varchar(260)");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.ToTable("ListingPhoto");
+                });
+
             modelBuilder.Entity("PUPalit.Models.MeetupLocation", b =>
                 {
                     b.Property<int>("Id")
@@ -232,6 +255,17 @@ namespace PUPalit.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("PUPalit.Models.ListingPhoto", b =>
+                {
+                    b.HasOne("PUPalit.Models.Listing", "Listing")
+                        .WithMany("Photos")
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+                });
+
             modelBuilder.Entity("PUPalit.Models.Report", b =>
                 {
                     b.HasOne("PUPalit.Models.Listing", "Listing")
@@ -241,6 +275,11 @@ namespace PUPalit.Migrations
                         .IsRequired();
 
                     b.Navigation("Listing");
+                });
+
+            modelBuilder.Entity("PUPalit.Models.Listing", b =>
+                {
+                    b.Navigation("Photos");
                 });
 #pragma warning restore 612, 618
         }
