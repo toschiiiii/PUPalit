@@ -56,6 +56,11 @@ namespace PUPalit.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,Name")] MeetupLocation meetupLocation)
         {
+            if (await _context.MeetupLocations.AnyAsync(m => m.Name == meetupLocation.Name && m.Id != meetupLocation.Id))
+            {
+                ModelState.AddModelError("Name", "That meetup location already exists.");
+            }
+
             if (ModelState.IsValid)
             {
                 _context.Add(meetupLocation);
@@ -91,6 +96,11 @@ namespace PUPalit.Controllers
             if (id != meetupLocation.Id)
             {
                 return NotFound();
+            }
+
+            if (await _context.MeetupLocations.AnyAsync(m => m.Name == meetupLocation.Name && m.Id != meetupLocation.Id))
+            {
+                ModelState.AddModelError("Name", "That meetup location already exists.");
             }
 
             if (ModelState.IsValid)
