@@ -40,6 +40,11 @@ namespace PUPalit.Controllers
                 return NotFound();
             }
 
+            ViewData["Listings"] = await _context.Listings
+                .Where(l => l.CategoryId == category.Id)
+                .OrderByDescending(l => l.PostedAt)
+                .ToListAsync();
+
             return View(category);
         }
 
