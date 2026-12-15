@@ -139,6 +139,12 @@ namespace PUPalit.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+            if (await _context.Listings.AnyAsync(l => l.CategoryId == id))
+            {
+                TempData["Error"] = "You cannot delete a category that has listings.";
+                return RedirectToAction(nameof(Index));
+            }
+
             var category = await _context.Categories.FindAsync(id);
             if (category != null)
             {
