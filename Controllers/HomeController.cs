@@ -16,7 +16,7 @@ namespace PUPalit.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string? q, int page = 1)
+        public async Task<IActionResult> Index(string? q, int? categoryId, ItemCondition? condition, decimal? minPrice, decimal? maxPrice, string? sort, int page = 1)
         {
             // Start a query, show available listing only and the category that they choose
             var query = _context.Listings
@@ -31,8 +31,25 @@ namespace PUPalit.Controllers
                     || (l.Description != null && l.Description.Contains(keyword)));
             }
 
-            // Newest first. Id is a tie-breaker so pages stay stable.
-            query = query.OrderByDescending(l => l.PostedAt).ThenByDescending(l => l.Id);
+            // Filters (FR-SBM-3)
+            if (categoryId.HasValue)
+                query = query.Where(l => l.CategoryId == categoryId.Value);
+            if (condition.HasValue)
+                query = query.Where(l => l.Condition == condition.Value);
+            if (minPrice.HasValue)
+                query = query.Where(l => l.Price >= minPrice.Value);
+            if (maxPrice.HasValue)
+                query = query.Where(l => l.Price <= maxPrice.Value);
+
+            // Sorting (FR-SBM-4). Id is a tie-breaker so pages stay stable.
+            sort ??= "newest";
+            query = sort switch
+            {
+                "oldest" => query.OrderBy(l => l.PostedAt).ThenBy(l => l.Id),
+                "price_asc" => query.OrderBy(l => l.Price).ThenByDescending(l => l.Id),
+                "price_desc" => query.OrderByDescending(l => l.Price).ThenByDescending(l => l.Id),
+                _ => query.OrderByDescending(l => l.PostedAt).ThenByDescending(l => l.Id),
+            };
 
 
             // Count all matches, then divide that in even pages
@@ -52,6 +69,13 @@ namespace PUPalit.Controllers
             var model = new HomeIndexViewModel
             {
                 Q = q,
+                CategoryId = categoryId,
+                Condition = condition,
+                MinPrice = minPrice,
+                MaxPrice = maxPrice,
+                Categories = new SelectList(
+                    await _context.Categories.OrderBy(c => c.Name == "Other").ThenBy(c => c.Name).ToListAsync(),
+                    "Id", "Name", categoryId),
                 Listings = listings,
                 TotalCount = totalCount,
                 Page = page,
