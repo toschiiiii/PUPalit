@@ -177,6 +177,42 @@ namespace PUPalit.Migrations
                     b.ToTable("Listings");
                 });
 
+            modelBuilder.Entity("PUPalit.Models.LookingForPost", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("Budget")
+                        .HasColumnType("decimal(65,30)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<bool>("IsFound")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("PosterName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LookingForPosts");
+                });
+
             modelBuilder.Entity("PUPalit.Models.MeetupLocation", b =>
                 {
                     b.Property<int>("Id")
