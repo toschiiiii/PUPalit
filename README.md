@@ -58,6 +58,18 @@ A student marketplace for PUP students and Lagoon sellers. Built with ASP.NET Co
    dotnet run
    ```
 
+## Admin pages
+
+Until login is ready, anyone can open these pages:
+
+- `/Categories` to manage categories
+- `/MeetupLocations` to manage meetup places
+- `/Reports` to review reports and remove listings
+- `/Stats` to see statistics
+- `/Events` to manage the events board
+
+After pulling, run `dotnet ef database update` to get the new tables.
+
 ## Rules for the team
 
 - Never commit passwords or the `.env` file.
