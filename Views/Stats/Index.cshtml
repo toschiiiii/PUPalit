@@ -1,0 +1,30 @@
+@model PUPalit.Models.StatsViewModel
+
+@{
+    ViewData["Title"] = "Statistics";
+}
+
+<h1>Statistics</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Active listings</dt>
+    <dd class="col-sm-9">@Model.ActiveListings</dd>
+    <dt class="col-sm-3">Items sold</dt>
+    <dd class="col-sm-9">@Model.ItemsSold</dd>
+</dl>
+
+<h4>Most active categories</h4>
+<hr />
+@if (Model.TopCategories.Count == 0)
+{
+<p>No listings yet.</p>
+}
+else
+{
+<ol>
+    @foreach (var item in Model.TopCategories)
+        {
+    <li>@item.Name (@item.Count)</li>
+        }
+</ol>
+}
