@@ -57,6 +57,9 @@ namespace PUPalit.Controllers
                 UserType = UserType.Student
             };
 
+            // Generates a unique profile handle based on first and last name, with a random number suffix
+            user.ProfileHandle = await ProfileHandleGenerator.GenerateAsync(_userManager, user.FirstName, user.LastName);
+
             var result = await _userManager.CreateAsync(user, model.Password);
             if (!result.Succeeded)
             {
@@ -201,7 +204,8 @@ namespace PUPalit.Controllers
                 Course = user.Course,
                 YearLevel = user.YearLevel,
                 ContactPreference = user.ContactPreference,
-                PhotoPath = user.PhotoPath
+                PhotoPath = user.PhotoPath,
+                ProfileHandle = user.ProfileHandle
             });
         }
 

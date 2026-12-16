@@ -29,8 +29,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .HasIndex(u => u.StudentId)
             .IsUnique();
 
+        // Unique profile handle per account
+        modelBuilder.Entity<ApplicationUser>()
+            .HasIndex(u => u.ProfileHandle)
+            .IsUnique();
 
-    modelBuilder.Entity<Category>().HasData(
+        modelBuilder.Entity<Category>().HasData(
             new Category { Id = 1, Name = "Textbooks" },
             new Category { Id = 2, Name = "Uniforms" },
             new Category { Id = 3, Name = "Gadgets" },

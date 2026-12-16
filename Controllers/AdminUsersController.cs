@@ -64,6 +64,9 @@ namespace PUPalit.Controllers
                 UserType = UserType.LocalBusiness
             };
 
+            // Generates a unique profile handle based on first and last name, with a random number suffix
+            user.ProfileHandle = await ProfileHandleGenerator.GenerateAsync(_userManager, user.FirstName, user.LastName);
+
             var result = await _userManager.CreateAsync(user);   // no password yet
             if (!result.Succeeded)
             {

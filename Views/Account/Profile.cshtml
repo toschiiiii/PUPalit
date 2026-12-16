@@ -25,6 +25,13 @@
             </div>
 
             <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label asp-for="ProfileHandle" class="form-label"></label>
+					<input asp-for="ProfileHandle" class="form-control bg-light" readonly />
+                </div>
+            </div>
+
+            <div class="row">
                 <div class="col-md-6 mb-3">
                     <label asp-for="FirstName" class="form-label"></label>
                     <input asp-for="FirstName" class="form-control" /><span asp-validation-for="FirstName" class="text-danger"></span>

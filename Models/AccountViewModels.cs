@@ -96,6 +96,9 @@ public class ProfileViewModel
 
     [Display(Name = "Profile photo")]
     public IFormFile? Photo { get; set; }
+
+    [Display(Name = "Profile Handle")]
+    public string ProfileHandle { get; set; } = string.Empty;
 }
 
 public class CreateStallOwnerViewModel

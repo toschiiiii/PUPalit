@@ -219,6 +219,11 @@ namespace PUPalit.Migrations
                     b.Property<string>("PhotoPath")
                         .HasColumnType("longtext");
 
+                    b.Property<string>("ProfileHandle")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("varchar(140)");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("longtext");
 
@@ -247,6 +252,9 @@ namespace PUPalit.Migrations
                     b.HasIndex("NormalizedUserName")
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
+
+                    b.HasIndex("ProfileHandle")
+                        .IsUnique();
 
                     b.HasIndex("StudentId")
                         .IsUnique();

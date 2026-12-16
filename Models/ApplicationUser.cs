@@ -18,6 +18,9 @@ public class ApplicationUser : IdentityUser
     [System.ComponentModel.DataAnnotations.Schema.NotMapped]
     public string FullName => $"{FirstName} {LastName}".Trim();
 
+    [Required, StringLength(140)]
+    public string ProfileHandle { get; set; } = string.Empty;
+
     // Null for local business stall owners (they are not students)
     [StringLength(20)]
     public string? StudentId { get; set; }
