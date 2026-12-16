@@ -15,10 +15,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<MeetupLocation> MeetupLocations => Set<MeetupLocation>();
 
     public DbSet<LagoonZone> LagoonZones => Set<LagoonZone>();
-  
+
     public DbSet<CampusEvent> CampusEvents => Set<CampusEvent>();
 
     public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
+
+    public DbSet<Message> Messages => Set<Message>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
