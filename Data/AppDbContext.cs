@@ -1,9 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PUPalit.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace PUPalit.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
     public DbSet<Listing> Listings => Set<Listing>();
 
@@ -27,7 +28,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<Category>().HasData(
+        // One account per student ID
+        modelBuilder.Entity<ApplicationUser>()
+            .HasIndex(u => u.StudentId)
+            .IsUnique();
+
+
+    modelBuilder.Entity<Category>().HasData(
             new Category { Id = 1, Name = "Textbooks" },
             new Category { Id = 2, Name = "Uniforms" },
             new Category { Id = 3, Name = "Gadgets" },
