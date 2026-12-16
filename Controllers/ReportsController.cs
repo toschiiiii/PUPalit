@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PUPalit.Data;
 using PUPalit.Models;
@@ -15,6 +16,7 @@ namespace PUPalit.Controllers
         }
 
         // GET: Reports
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Index()
         {
             return View(await _context.Reports
@@ -26,6 +28,7 @@ namespace PUPalit.Controllers
         // POST: Reports/Dismiss/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Dismiss(int id)
         {
             var report = await _context.Reports.FindAsync(id);
@@ -41,6 +44,7 @@ namespace PUPalit.Controllers
         // POST: Reports/RemoveListing/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> RemoveListing(int listingId)
         {
             var listing = await _context.Listings.FindAsync(listingId);
@@ -54,6 +58,7 @@ namespace PUPalit.Controllers
         }
 
         // GET: Reports/Create?listingId=5
+        [Authorize]
         public async Task<IActionResult> Create(int listingId)
         {
             var listing = await _context.Listings.FindAsync(listingId);
@@ -69,6 +74,7 @@ namespace PUPalit.Controllers
         // POST: Reports/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize]
         public async Task<IActionResult> Create([Bind("ListingId,Reason")] Report report)
         {
             var listing = await _context.Listings.FindAsync(report.ListingId);
