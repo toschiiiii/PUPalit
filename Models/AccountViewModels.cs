@@ -122,4 +122,5 @@ public class UserRowViewModel
     public UserType UserType { get; set; }
     public bool EmailConfirmed { get; set; }
     public string Roles { get; set; } = string.Empty;
+    public bool IsSuspended { get; set; }
 }
