@@ -1,4 +1,7 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -35,9 +38,12 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="LookingFor" asp-action="Index">Looking For</a>
                         </li>
+                        @if (User.IsInRole("Admin"))
+                        {
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
                             <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" asp-controller="AdminUsers" asp-action="Index">Users</a></li>
                                 <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index">Categories</a></li>
                                 <li><a class="dropdown-item" asp-controller="MeetupLocations" asp-action="Index">Meetup Locations</a></li>
                                 <li><a class="dropdown-item" asp-controller="LagoonZones" asp-action="Index">Lagoon Zones</a></li>
@@ -45,6 +51,25 @@
                                 <li><a class="dropdown-item" asp-controller="Stats" asp-action="Index">Statistics</a></li>
                             </ul>
                         </li>
+                        }
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Profile">@User.Identity?.Name</a>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="nav-link btn btn-link text-dark">Logout</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Account" asp-action="Register">Register</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Login</a></li>
+                        }
                     </ul>
                 </div>
             </div>
