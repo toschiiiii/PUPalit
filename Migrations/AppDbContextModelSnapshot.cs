@@ -388,6 +388,9 @@ namespace PUPalit.Migrations
                     b.Property<int>("ItemType")
                         .HasColumnType("int");
 
+                    b.Property<int?>("MeetupLocationId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("PostedAt")
                         .HasColumnType("datetime(6)");
 
@@ -405,6 +408,8 @@ namespace PUPalit.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("MeetupLocationId");
 
                     b.ToTable("Listings");
                 });
@@ -535,7 +540,13 @@ namespace PUPalit.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("PUPalit.Models.MeetupLocation", "MeetupLocation")
+                        .WithMany()
+                        .HasForeignKey("MeetupLocationId");
+
                     b.Navigation("Category");
+
+                    b.Navigation("MeetupLocation");
                 });
 
             modelBuilder.Entity("PUPalit.Models.ListingPhoto", b =>
