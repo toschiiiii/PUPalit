@@ -36,4 +36,9 @@ public class Listing
 
     // The photos of this listing (FR-LM-1)
     public List<ListingPhoto> Photos { get; set; } = new();
+
+    // meetup location
+    [Display(Name = "Meetup location")]
+    public int? MeetupLocationId { get; set; }
+    public MeetupLocation? MeetupLocation { get; set; }
 }
