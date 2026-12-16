@@ -13,10 +13,17 @@ namespace PUPalit.Controllers
     public class ListingsController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly IWebHostEnvironment _env; //gives the _env.Webrootpath
 
-        public ListingsController(AppDbContext context)
+        // (FR-LM-5) only these image types, at most 5 MB each, at most 5 photos
+        private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
+        private const long MaxPhotoBytes = 5 * 1024 * 1024;
+        private const int MaxPhotos = 5;
+
+        public ListingsController(AppDbContext context, IWebHostEnvironment env)
         {
             _context = context;
+            _env = env;
         }
 
         // GET: Listings
@@ -35,6 +42,7 @@ namespace PUPalit.Controllers
 
             var listing = await _context.Listings
                 .Include(l => l.Category)
+                .Include(l => l.Photos)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (listing == null)
             {
@@ -56,12 +64,14 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId")] Listing listing)
+        public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId")] Listing listing, List<IFormFile>? photos)
         {
+            ValidatePhotos(photos); //checks the photos if they are valid
             if (ModelState.IsValid)
             {
                 _context.Add(listing);
                 listing.PostedAt = DateTime.UtcNow;
+                await SavePhotosAsync(listing, photos); //savs and adds the photo before the SaveChangesAsync so it can be saved in the database
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
@@ -91,17 +101,21 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,PostedAt")] Listing listing)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,PostedAt")] Listing listing, List<IFormFile>? photos)
         {
             if (id != listing.Id)
             {
                 return NotFound();
             }
 
+            var existingPhotos = await _context.ListingPhotos.CountAsync(p => p.ListingId == id);
+            ValidatePhotos(photos, existingPhotos);
+
             if (ModelState.IsValid)
             {
                 try
                 {
+                    await SavePhotosAsync(listing, photos);
                     _context.Update(listing);
                     await _context.SaveChangesAsync();
                 }
@@ -153,6 +167,44 @@ namespace PUPalit.Controllers
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
+        }
+
+        // FR-LM-5: check each photo's type and size before saving anything
+        private void ValidatePhotos(List<IFormFile>? photos, int existingCount = 0) //iformfile includes filename, length and content
+        {
+            if (photos == null) return;
+
+            if (existingCount + photos.Count > MaxPhotos)
+                ModelState.AddModelError("photos", $"You can upload up to {MaxPhotos} photos.");
+
+            foreach (var photo in photos)
+            {
+                var extension = Path.GetExtension(photo.FileName).ToLowerInvariant(); //lowercase the type of file ".JPG" -> ".jpg"
+                if (!AllowedExtensions.Contains(extension))
+                    ModelState.AddModelError("photos", $"{photo.FileName} is not a JPG, PNG or WEBP image.");
+                else if (photo.Length > MaxPhotoBytes)
+                    ModelState.AddModelError("photos", $"{photo.FileName} is bigger than 5 MB.");
+            }
+        }
+
+        // save each photo in wwwroot/uploads with a new random name (FR-LM-1)
+        private async Task SavePhotosAsync(Listing listing, List<IFormFile>? photos) 
+        {
+            if (photos == null) return; // no img, return
+
+            var folder = Path.Combine(_env.WebRootPath, "uploads"); //connects folder
+            Directory.CreateDirectory(folder);
+
+            foreach (var photo in photos)
+            {
+                var extension = Path.GetExtension(photo.FileName).ToLowerInvariant(); //lowercase the type of file ".JPG" -> ".jpg"
+                var fileName = $"{Guid.NewGuid()}{extension}"; // makes a random name for the imgs
+
+                using var stream = new FileStream(Path.Combine(folder, fileName), FileMode.Create);
+                await photo.CopyToAsync(stream);
+
+                listing.Photos.Add(new ListingPhoto { FilePath = $"/uploads/{fileName}" });
+            }
         }
 
         private bool ListingExists(int id)

@@ -64,6 +64,17 @@
             @Html.DisplayFor(model => model.PostedAt)
         </dd>
     </dl>
+
+    @* the listing's photos *@
+    @if (Model.Photos.Any())
+    {
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            @foreach (var photo in Model.Photos)
+            {
+                <img src="@photo.FilePath" alt="Photo of @Model.Title" class="img-thumbnail" style="max-height: 200px;" />
+            }
+        </div>
+    }
 </div>
 <div>
     <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |

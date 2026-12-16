@@ -14,8 +14,10 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<MeetupLocation> MeetupLocations => Set<MeetupLocation>();
 
     public DbSet<LagoonZone> LagoonZones => Set<LagoonZone>();
-  
+
     public DbSet<CampusEvent> CampusEvents => Set<CampusEvent>();
+
+    public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
 
     public DbSet<Message> Messages => Set<Message>();
 
