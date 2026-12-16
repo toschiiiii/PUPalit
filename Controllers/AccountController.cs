@@ -213,7 +213,8 @@ namespace PUPalit.Controllers
                 Course = user.Course,
                 YearLevel = user.YearLevel,
                 ContactPreference = user.ContactPreference,
-                PhotoPath = user.PhotoPath
+                PhotoPath = user.PhotoPath,
+                ProfileHandle = user.ProfileHandle
             });
         }
 

@@ -1,0 +1,33 @@
+﻿@model PUPalit.Controllers.PublicProfileViewModel
+
+@{
+	ViewData["Title"] = $"@{Model.ProfileHandle}";
+}
+
+<div class="card p-4 mx-auto mt-4" style="max-width: 600px;">
+    <h3 class="mb-1">
+        @Model.FullName
+        @if (Model.IsVerifiedStudent)
+        {
+            <span class="badge bg-success align-middle ms-1" style="font-size: 0.7rem;">Verified Student</span>
+        }
+    </h3>
+
+    <p class="text-muted mb-2">@@@Model.ProfileHandle</p>
+
+    <div class="text-muted">
+        @Model.UserType
+        @if (!string.IsNullOrWhiteSpace(Model.Course))
+        {
+            <span>• @Model.Course</span>
+        }
+        @if (Model.YearLevel.HasValue)
+        {
+            <span>• Year @Model.YearLevel</span>
+        }
+    </div>
+
+    <div class="text-muted">
+        <span>Contact Preference: @Model.ContactPreference</span>
+    </div>
+</div>  
