@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PUPalit.Data;
 using PUPalit.Models;
 
 namespace PUPalit.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class StatsController : Controller
     {
         private readonly AppDbContext _context;
