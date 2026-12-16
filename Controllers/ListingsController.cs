@@ -91,8 +91,8 @@ namespace PUPalit.Controllers
             }
 
             var listing = await _context.Listings
-               .Include(l => l.Photos)
-               .FirstOrDefaultAsync(l => l.Id == id);
+                .Include(l => l.Photos)
+                .FirstOrDefaultAsync(l => l.Id == id);
 
             if (listing == null)
             {
@@ -184,7 +184,7 @@ namespace PUPalit.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: Listings/DeletePhoto/5  
+        // POST: Listings/DeletePhoto/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeletePhoto(int id)
