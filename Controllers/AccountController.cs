@@ -58,16 +58,7 @@ namespace PUPalit.Controllers
             };
 
             // Generates a unique profile handle based on first and last name, with a random number suffix
-            string handle;
-            do
-            {
-                var cleanFirstName = user.FirstName.ToLowerInvariant().Replace(" ", "").Replace(".", "").Replace("-", "").Replace("_", "");
-                var cleanLastName = user.LastName.ToLowerInvariant().Replace(" ", "").Replace(".", "").Replace("-", "").Replace("_", "");
-
-                handle = $"{cleanFirstName}.{cleanLastName}{Random.Shared.Next(1000, 9999)}";
-            } while (await _userManager.Users.AnyAsync(u => u.ProfileHandle == handle));
-
-            user.ProfileHandle = handle;
+            user.ProfileHandle = await ProfileHandleGenerator.GenerateAsync(_userManager, user.FirstName, user.LastName);
 
             var result = await _userManager.CreateAsync(user, model.Password);
             if (!result.Succeeded)
