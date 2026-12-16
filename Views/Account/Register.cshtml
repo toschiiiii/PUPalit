@@ -1,0 +1,77 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2>Create your account</h2>
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="form-control" /><span asp-validation-for="FirstName" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="form-control" /><span asp-validation-for="LastName" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" placeholder="name@iskolarngbayan.pup.edu.ph" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="StudentId" class="form-label"></label>
+                <input asp-for="StudentId" class="form-control" placeholder="2023-00123-MN-0" />
+                <span asp-validation-for="StudentId" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-8 mb-3">
+                    <label asp-for="Course" class="form-label"></label>
+                    <input asp-for="Course" class="form-control" /><span asp-validation-for="Course" class="text-danger"></span>
+                </div>
+                <div class="col-4 mb-3">
+                    <label asp-for="YearLevel" class="form-label"></label>
+                    <input asp-for="YearLevel" type="number" min="1" max="6" class="form-control" />
+                    <span asp-validation-for="YearLevel" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span>
+                <div class="form-text">At least 8 characters with uppercase, lowercase, and a number.</div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <div class="form-check mb-2">
+                <input asp-for="WantsToSell" class="form-check-input" />
+                <label asp-for="WantsToSell" class="form-check-label"></label>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="AgreeToPrivacy" class="form-check-input" />
+                <label asp-for="AgreeToPrivacy" class="form-check-label"></label>
+                <div><span asp-validation-for="AgreeToPrivacy" class="text-danger"></span></div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Register</button>
+            <a asp-action="Login" class="btn btn-link">Already have an account?</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

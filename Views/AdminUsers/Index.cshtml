@@ -1,0 +1,28 @@
+﻿@model List<UserRowViewModel>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<h2>Users</h2>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+<p><a asp-action="CreateStallOwner" class="btn btn-primary">Create stall owner account</a></p>
+
+<table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>Student ID</th><th>Type</th><th>Roles</th><th>Verified</th></tr></thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.FullName</td>
+                <td>@u.Email</td>
+                <td>@(u.StudentId ?? "-")</td>
+                <td>@u.UserType</td>
+                <td>@u.Roles</td>
+                <td>@(u.EmailConfirmed ? "Yes" : "No")</td>
+            </tr>
+        }
+    </tbody>
+</table>
