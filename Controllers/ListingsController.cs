@@ -90,7 +90,10 @@ namespace PUPalit.Controllers
                 return NotFound();
             }
 
-            var listing = await _context.Listings.FindAsync(id);
+            var listing = await _context.Listings
+               .Include(l => l.Photos)
+               .FirstOrDefaultAsync(l => l.Id == id);
+
             if (listing == null)
             {
                 return NotFound();
@@ -164,14 +167,49 @@ namespace PUPalit.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var listing = await _context.Listings.FindAsync(id);
+            var listing = await _context.Listings
+                .Include(l => l.Photos)
+                .FirstOrDefaultAsync(l => l.Id == id);
             if (listing != null)
             {
+                // Delete the photo files too, not just the database rows
+                foreach (var photo in listing.Photos)
+                {
+                    DeletePhotoFile(photo.FilePath);
+                }
                 _context.Listings.Remove(listing);
             }
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
+        }
+
+        // POST: Listings/DeletePhoto/5  
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeletePhoto(int id)
+        {
+            var photo = await _context.ListingPhotos.FindAsync(id);
+            if (photo == null)
+            {
+                return NotFound();
+            }
+
+            DeletePhotoFile(photo.FilePath);
+            _context.ListingPhotos.Remove(photo);
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Edit), new { id = photo.ListingId });
+        }
+
+        // Deletes the image file from wwwroot/uploads, if it is there
+        private void DeletePhotoFile(string filePath)
+        {
+            var fullPath = Path.Combine(_env.WebRootPath, filePath.TrimStart('/'));
+            if (System.IO.File.Exists(fullPath))
+            {
+                System.IO.File.Delete(fullPath);
+            }
         }
 
         // FR-LM-5: check each photo's type and size before saving anything
