@@ -17,6 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
   
     public DbSet<CampusEvent> CampusEvents => Set<CampusEvent>();
 
+    public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
