@@ -20,6 +20,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
     public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
 
+    public DbSet<SellerProfile> SellerProfiles => Set<SellerProfile>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -33,6 +35,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         modelBuilder.Entity<ApplicationUser>()
             .HasIndex(u => u.ProfileHandle)
             .IsUnique();
+
+        // Allow multiple categories per seller profile
+        modelBuilder.Entity<SellerProfile>()
+            .HasMany(s => s.Categories)
+            .WithMany();
 
         modelBuilder.Entity<Category>().HasData(
             new Category { Id = 1, Name = "Textbooks" },
