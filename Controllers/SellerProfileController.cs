@@ -25,7 +25,7 @@ public class SellerProfileController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Create()
     {
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
@@ -33,7 +33,7 @@ public class SellerProfileController : Controller
 
         // Redirect to profile page if seller profile already exists
         if (await _context.SellerProfiles.AnyAsync(s => s.SellerId == user.Id))
-            return RedirectToAction("Index", "Profile", new
+            return RedirectToAction("Profile", new
             {
                 profileHandle = user.ProfileHandle
             }

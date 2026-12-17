@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PUPalit.Data;
 using PUPalit.Models;
@@ -8,9 +9,11 @@ namespace PUPalit.Controllers
     public class ProfileController : Controller
     {
         private readonly AppDbContext _context;
-        public ProfileController(AppDbContext context)
+        private readonly UserManager<ApplicationUser> _userManager;
+        public ProfileController(AppDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         [HttpGet("/Profile/{profileHandle}")]
@@ -23,12 +26,16 @@ namespace PUPalit.Controllers
             
             var user = await _context.Users
                 .AsNoTracking()
+                .Include(u => u.SellerProfile)
+                    .ThenInclude(s => s!.Categories)
                 .FirstOrDefaultAsync(u => u.ProfileHandle == profileHandle);
             
             if (user == null)
             {
                 return NotFound();
             }
+
+            var currentUserId = _userManager.GetUserId(User);
 
             var model = new PublicProfileViewModel
             {
@@ -38,7 +45,10 @@ namespace PUPalit.Controllers
                 Course = user.Course,
                 YearLevel = user.YearLevel,
                 ContactPreference = user.ContactPreference,
-                IsVerifiedStudent = user.UserType == UserType.Student && user.EmailConfirmed
+                IsVerifiedStudent = user.UserType == UserType.Student && user.EmailConfirmed,
+                IsOwner = currentUserId != null && currentUserId == user.Id,
+                IsSeller = await _userManager.IsInRoleAsync(user, "Seller"),
+                SellerProfile = user.SellerProfile
             };
 
             return View(model);
@@ -54,5 +64,9 @@ namespace PUPalit.Controllers
         public int? YearLevel { get; set; }
         public ContactMethod ContactPreference { get; set; }
         public bool IsVerifiedStudent { get; set; }
+        public bool IsOwner { get; set; }
+        public bool IsSeller { get; set; }
+        public SellerProfile? SellerProfile { get; set; }
+
     }
 }
