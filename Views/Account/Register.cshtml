@@ -6,6 +6,7 @@
 <div class="row justify-content-center">
     <div class="col-md-6">
         <h2>Create your account</h2>
+        <p class="text-muted">Only PUP students can register. Use your university webmail.</p>
         <form asp-action="Register" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
@@ -32,16 +33,36 @@
                 <span asp-validation-for="StudentId" class="text-danger"></span>
             </div>
 
-            <div class="row">
-                <div class="col-8 mb-3">
-                    <label asp-for="Course" class="form-label"></label>
-                    <input asp-for="Course" class="form-control" /><span asp-validation-for="Course" class="text-danger"></span>
-                </div>
-                <div class="col-4 mb-3">
-                    <label asp-for="YearLevel" class="form-label"></label>
-                    <input asp-for="YearLevel" type="number" min="1" max="6" class="form-control" />
-                    <span asp-validation-for="YearLevel" class="text-danger"></span>
-                </div>
+            <div class="mb-3">
+                <label asp-for="College" class="form-label"></label>
+                <select asp-for="College" class="form-select">
+                    <option value="">Select your college</option>
+                    @foreach (var college in ProgramOption.Colleges)
+                    {
+                        <option value="@college">@college</option>
+                    }
+                </select>
+                <span asp-validation-for="College" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Course" class="form-label"></label>
+                <select asp-for="Course" class="form-select">
+                    <option value="">Select your program</option>
+                </select>
+                <span asp-validation-for="Course" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="YearLevel" class="form-label"></label>
+                <select asp-for="YearLevel" class="form-select">
+                    <option value="1">1st year</option>
+                    <option value="2">2nd year</option>
+                    <option value="3">3rd year</option>
+                    <option value="4">4th year</option>
+                    <option value="5">5th year</option>
+                </select>
+                <span asp-validation-for="YearLevel" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
@@ -74,4 +95,20 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        const programsByCollege = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ProgramOption.ProgramsByCollege));
+        const collegeSelect = document.getElementById('College');
+        const programSelect = document.getElementById('Course');
+
+        function fillPrograms(selected) {
+            programSelect.innerHTML = '<option value="">Select your program</option>';
+            (programsByCollege[collegeSelect.value] || []).forEach(function (p) {
+                programSelect.add(new Option(p, p, false, p === selected));
+            });
+            programSelect.disabled = !collegeSelect.value;
+        }
+
+        collegeSelect.addEventListener('change', function () { fillPrograms(''); });
+        fillPrograms(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Course)));
+    </script>
 }
