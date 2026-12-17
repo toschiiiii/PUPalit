@@ -3,6 +3,7 @@ using PUPalit.Data;
 using Microsoft.AspNetCore.Identity;
 using PUPalit.Models;
 using PUPalit.Services;
+using System.Threading.RateLimiting;
 
 
 namespace PUPalit
@@ -53,7 +54,23 @@ namespace PUPalit
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
-       
+            builder.Services.AddRateLimiter(options =>
+            {
+                options.OnRejected = async (context, token) =>
+                {
+                    context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                    await context.HttpContext.Response.WriteAsync("Too many requests. Please wait a minute and try again.", token);
+                };
+                options.AddPolicy("spam-guard", httpContext =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 10,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0
+                        }));
+            });
 
             var app = builder.Build();
 
@@ -70,6 +87,8 @@ namespace PUPalit
                 app.UseExceptionHandler("/Home/Error");
             }
             app.UseRouting();
+
+            app.UseRateLimiter();
 
             app.UseAuthentication();
             app.UseAuthorization();
