@@ -6,15 +6,15 @@
 }
 
     @{
-    ViewData["Title"] = "Index";
+        ViewData["Title"] = ViewData["Heading"] ?? "Listings";
     }
 
-    <h1>Index</h1>
+    <h1>@ViewData["Title"]</h1>
 
     @if (User.IsInRole("Seller") || isAdmin)
     {
         <p>
-            <a asp-action="Create">Create New</a>
+            <a asp-action="Create">Create New</a> |
             <a asp-action="Mine">My listings</a>
         </p>
     }

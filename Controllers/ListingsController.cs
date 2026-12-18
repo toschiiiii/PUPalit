@@ -47,6 +47,7 @@ namespace PUPalit.Controllers
                 .OrderByDescending(l => l.PostedAt) // newest first
                 .ToListAsync();
 
+            ViewData["Heading"] = "My listings";
             return View("Index", myListings); // reuse the Index page
         }
 
@@ -136,17 +137,23 @@ namespace PUPalit.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,PostedAt,MeetupLocationId")] Listing listing, List<IFormFile>? photos)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,MeetupLocationId")] Listing listing, List<IFormFile>? photos)
         {
             if (id != listing.Id)
             {
                 return NotFound();
             }
-            //get the real owner from the database
-            listing.SellerId = await _context.Listings
+            // Get the real owner and posted date from the database 
+            var original = await _context.Listings
                 .Where(l => l.Id == id)
-                .Select(l => l.SellerId)
+                .Select(l => new { l.SellerId, l.PostedAt })
                 .FirstOrDefaultAsync();
+            if (original == null)
+            {
+                return NotFound();
+            }
+            listing.SellerId = original.SellerId;
+            listing.PostedAt = original.PostedAt;
 
             if (!CanManage(listing))
             {
