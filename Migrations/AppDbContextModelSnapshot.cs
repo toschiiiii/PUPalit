@@ -420,6 +420,9 @@ namespace PUPalit.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(65,30)");
 
+                    b.Property<string>("SellerId")
+                        .HasColumnType("varchar(255)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
@@ -433,6 +436,8 @@ namespace PUPalit.Migrations
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("MeetupLocationId");
+
+                    b.HasIndex("SellerId");
 
                     b.ToTable("Listings");
                 });
@@ -722,9 +727,15 @@ namespace PUPalit.Migrations
                         .WithMany()
                         .HasForeignKey("MeetupLocationId");
 
+                    b.HasOne("PUPalit.Models.ApplicationUser", "Seller")
+                        .WithMany()
+                        .HasForeignKey("SellerId");
+
                     b.Navigation("Category");
 
                     b.Navigation("MeetupLocation");
+
+                    b.Navigation("Seller");
                 });
 
             modelBuilder.Entity("PUPalit.Models.ListingPhoto", b =>

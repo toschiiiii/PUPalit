@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using PUPalit.Data;
 using PUPalit.Models;
@@ -32,6 +34,23 @@ namespace PUPalit.Controllers
             return View(await _context.Listings.Include(l => l.Category).ToListAsync());
         }
 
+        // GET: Listings/Mine
+        // Only the listings that the logged-in user posted
+        [Authorize]
+        public async Task<IActionResult> Mine()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var myListings = await _context.Listings
+                .Include(l => l.Category)
+                .Where(l => l.SellerId == userId)
+                .OrderByDescending(l => l.PostedAt) // newest first
+                .ToListAsync();
+
+            ViewData["Heading"] = "My listings";
+            return View("Index", myListings); // reuse the Index page
+        }
+
         // GET: Listings/Details/5
         public async Task<IActionResult> Details(int? id)
         {
@@ -44,6 +63,7 @@ namespace PUPalit.Controllers
                 .Include(l => l.Category)
                 .Include(l => l.MeetupLocation)
                 .Include(l => l.Photos)
+                .Include(l => l.Seller)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (listing == null)
             {
@@ -54,6 +74,7 @@ namespace PUPalit.Controllers
         }
 
         // GET: Listings/Create
+        [Authorize(Roles = "Seller,Admin")]
         public IActionResult Create()
         {
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name");
@@ -66,6 +87,7 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Seller,Admin")]
         public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,MeetupLocationId")] Listing listing, List<IFormFile>? photos)
         {
             ValidatePhotos(photos); //checks the photos if they are valid
@@ -73,6 +95,7 @@ namespace PUPalit.Controllers
             {
                 _context.Add(listing);
                 listing.PostedAt = DateTime.UtcNow;
+                listing.SellerId = User.FindFirstValue(ClaimTypes.NameIdentifier); // the logged-in user is the seller
                 await SavePhotosAsync(listing, photos); //savs and adds the photo before the SaveChangesAsync so it can be saved in the database
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -83,6 +106,7 @@ namespace PUPalit.Controllers
         }
 
         // GET: Listings/Edit/5
+        [Authorize]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -98,6 +122,10 @@ namespace PUPalit.Controllers
             {
                 return NotFound();
             }
+            if (!CanManage(listing))
+            {
+                return Forbid(); // forbid, not your listing - access denied
+            }
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", listing.CategoryId);
             ViewData["MeetupLocationId"] = new SelectList(_context.MeetupLocations, "Id", "Name", listing.MeetupLocationId);
             return View(listing);
@@ -108,11 +136,28 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,PostedAt,MeetupLocationId")] Listing listing, List<IFormFile>? photos)
+        [Authorize]
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,MeetupLocationId")] Listing listing, List<IFormFile>? photos)
         {
             if (id != listing.Id)
             {
                 return NotFound();
+            }
+            // Get the real owner and posted date from the database 
+            var original = await _context.Listings
+                .Where(l => l.Id == id)
+                .Select(l => new { l.SellerId, l.PostedAt })
+                .FirstOrDefaultAsync();
+            if (original == null)
+            {
+                return NotFound();
+            }
+            listing.SellerId = original.SellerId;
+            listing.PostedAt = original.PostedAt;
+
+            if (!CanManage(listing))
+            {
+                return Forbid(); // not your listing again, access denied
             }
 
             var existingPhotos = await _context.ListingPhotos.CountAsync(p => p.ListingId == id);
@@ -145,6 +190,7 @@ namespace PUPalit.Controllers
         }
 
         // GET: Listings/Delete/5
+        [Authorize]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -158,6 +204,10 @@ namespace PUPalit.Controllers
             {
                 return NotFound();
             }
+            if (!CanManage(listing))
+            {
+                return Forbid();
+            }
 
             return View(listing);
         }
@@ -165,6 +215,7 @@ namespace PUPalit.Controllers
         // POST: Listings/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var listing = await _context.Listings
@@ -172,6 +223,10 @@ namespace PUPalit.Controllers
                 .FirstOrDefaultAsync(l => l.Id == id);
             if (listing != null)
             {
+                if (!CanManage(listing))
+                {
+                    return Forbid();
+                }
                 // Delete the photo files too, not just the database rows
                 foreach (var photo in listing.Photos)
                 {
@@ -187,12 +242,20 @@ namespace PUPalit.Controllers
         // POST: Listings/DeletePhoto/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize]
         public async Task<IActionResult> DeletePhoto(int id)
         {
-            var photo = await _context.ListingPhotos.FindAsync(id);
+            var photo = await _context.ListingPhotos
+                .Include(p => p.Listing) // load the listing too, to check the owner
+                .FirstOrDefaultAsync(p => p.Id == id);
             if (photo == null)
             {
                 return NotFound();
+            }
+
+            if (photo.Listing == null || !CanManage(photo.Listing))
+            {
+                return Forbid();
             }
 
             DeletePhotoFile(photo.FilePath);
@@ -201,6 +264,14 @@ namespace PUPalit.Controllers
 
             return RedirectToAction(nameof(Edit), new { id = photo.ListingId });
         }
+
+        // True if the logged-in user posted this listing, or is an admin
+        private bool CanManage(Listing listing)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return User.IsInRole("Admin") || (userId != null && listing.SellerId == userId);
+        }
+
 
         // Deletes the image file from wwwroot/uploads, if it is there
         private void DeletePhotoFile(string filePath)
