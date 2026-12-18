@@ -46,6 +46,7 @@ namespace PUPalit.Controllers
                 .Include(l => l.Category)
                 .Include(l => l.MeetupLocation)
                 .Include(l => l.Photos)
+                .Include(l => l.Seller)
                 .FirstOrDefaultAsync(m => m.Id == id);
             if (listing == null)
             {
