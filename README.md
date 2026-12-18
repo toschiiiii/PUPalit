@@ -70,6 +70,21 @@ Until login is ready, anyone can open these pages:
 
 After pulling, run `dotnet ef database update` to get the new tables.
 
+## Starter data
+
+A new database starts with no meetup locations or Lagoon zones. Log in as an admin and add some:
+
+- Meetup locations: open `/MeetupLocations`. Suggested: Lagoon, Library, Oval.
+- Lagoon zones: open `/LagoonZones`.
+
+## Roles
+
+- Buyer: every student.
+- Seller: students who tick "I want to sell" when they register, and stall owners made by an admin.
+- Admin: manages users, categories, meetup locations, Lagoon zones, reports and statistics.
+
+After every pull, run `dotnet ef database update`.
+
 ## Rules for the team
 
 - Never commit passwords or the `.env` file.
