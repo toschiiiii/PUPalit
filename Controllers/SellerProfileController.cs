@@ -33,7 +33,7 @@ public class SellerProfileController : Controller
 
         // Redirect to profile page if seller profile already exists
         if (await _context.SellerProfiles.AnyAsync(s => s.SellerId == user.Id))
-            return RedirectToAction("Profile", new
+            return RedirectToAction("Index", "Profile", new
             {
                 profileHandle = user.ProfileHandle
             }
