@@ -15,16 +15,13 @@
                 <input asp-for="ShopName" class="form-control" />
                 <span asp-validation-for="ShopName" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="SellerType" class="control-label"></label>
-                <select asp-for="SellerType" class="form-select" asp-items="Html.GetEnumSelectList<SellerType>()"></select>
-                <span asp-validation-for="SellerType" class="text-danger"></span>
-            </div>
+
             <div class="form-group">
                 <label asp-for="Description" class="control-label"></label>
                 <input asp-for="Description" class="form-control" />
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
+
             <div class="form-group">
                 <label class="form-label">Categories</label>
 				@foreach (var c in Model.AvailableCategories)
@@ -38,6 +35,7 @@
 				}
 				<span asp-validation-for="SelectedCategoryIds" class="text-danger"></span>
             </div>
+
             <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />
             </div>
