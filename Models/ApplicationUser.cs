@@ -32,6 +32,8 @@ public class ApplicationUser : IdentityUser
 
     public string? PhotoPath { get; set; }
 
+    public SellerProfile? SellerProfile { get; set; }
+
     public ContactMethod ContactPreference { get; set; } = ContactMethod.InAppChat;
 
     public UserType UserType { get; set; } = UserType.Student;
