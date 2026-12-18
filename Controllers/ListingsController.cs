@@ -262,7 +262,7 @@ namespace PUPalit.Controllers
         private bool CanManage(Listing listing)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            return User.IsInRole("Admin") || listing.SellerId == userId;
+            return User.IsInRole("Admin") || (userId != null && listing.SellerId == userId);
         }
 
 

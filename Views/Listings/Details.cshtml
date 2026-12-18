@@ -105,7 +105,7 @@
     }
 </div>
 <div>
-    @if (isAdmin || Model?.SellerId == userId)
+    @if (isAdmin || (userId != null && Model?.SellerId == userId))
     {
         <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> <text>|</text>
     }
