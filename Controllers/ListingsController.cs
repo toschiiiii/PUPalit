@@ -34,6 +34,22 @@ namespace PUPalit.Controllers
             return View(await _context.Listings.Include(l => l.Category).ToListAsync());
         }
 
+        // GET: Listings/Mine
+        // Only the listings that the logged-in user posted
+        [Authorize]
+        public async Task<IActionResult> Mine()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var myListings = await _context.Listings
+                .Include(l => l.Category)
+                .Where(l => l.SellerId == userId)
+                .OrderByDescending(l => l.PostedAt) // newest first
+                .ToListAsync();
+
+            return View("Index", myListings); // reuse the Index page
+        }
+
         // GET: Listings/Details/5
         public async Task<IActionResult> Details(int? id)
         {
