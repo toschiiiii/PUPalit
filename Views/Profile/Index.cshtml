@@ -57,5 +57,12 @@
             </div>
         </div>
         <p class="mb-0">Categories: @string.Join(", ", Model.SellerProfile.Categories.Select(c => c.Name))</p>
+
+		@if (Model.IsOwner && Model.IsSeller)
+		{
+			<div class="mt-3">
+				<a asp-controller="SellerProfile" asp-action="Edit" class="btn btn-primary">Edit Seller Profile</a>
+			</div>
+		}
     </div>
 }
