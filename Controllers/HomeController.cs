@@ -21,6 +21,7 @@ namespace PUPalit.Controllers
             // Start a query, show available listing only and the category that they choose
             var query = _context.Listings
                 .Include(l => l.Category) // for each listing (l), keep it if its status is Available
+                .Include(l => l.Photos) // also load each listing's photos, for the card picture
                 .Where(l => l.Status == ListingStatus.Available); // .where keeps only those listings 
 
             // Keyword search in title and description (FR-SBM-2)
