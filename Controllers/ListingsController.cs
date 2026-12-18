@@ -88,6 +88,7 @@ namespace PUPalit.Controllers
         }
 
         // GET: Listings/Edit/5
+        [Authorize]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -102,6 +103,10 @@ namespace PUPalit.Controllers
             if (listing == null)
             {
                 return NotFound();
+                if (!CanManage(listing))
+                {
+                    return Forbid(); // forbid, not your listing - access denied
+                }
             }
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", listing.CategoryId);
             ViewData["MeetupLocationId"] = new SelectList(_context.MeetupLocations, "Id", "Name", listing.MeetupLocationId);
@@ -113,11 +118,22 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,PostedAt,MeetupLocationId")] Listing listing, List<IFormFile>? photos)
         {
             if (id != listing.Id)
             {
                 return NotFound();
+            }
+            //get the real owner from the database
+            listing.SellerId = await _context.Listings
+                .Where(l => l.Id == id)
+                .Select(l => l.SellerId)
+                .FirstOrDefaultAsync();
+
+            if (!CanManage(listing))
+            {
+                return Forbid(); // not your listing again, access denied
             }
 
             var existingPhotos = await _context.ListingPhotos.CountAsync(p => p.ListingId == id);
@@ -206,6 +222,14 @@ namespace PUPalit.Controllers
 
             return RedirectToAction(nameof(Edit), new { id = photo.ListingId });
         }
+
+        // True if the logged-in user posted this listing, or is an admin
+        private bool CanManage(Listing listing)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return User.IsInRole("Admin") || listing.SellerId == userId;
+        }
+
 
         // Deletes the image file from wwwroot/uploads, if it is there
         private void DeletePhotoFile(string filePath)
