@@ -103,10 +103,10 @@ namespace PUPalit.Controllers
             if (listing == null)
             {
                 return NotFound();
-                if (!CanManage(listing))
-                {
-                    return Forbid(); // forbid, not your listing - access denied
-                }
+            }
+            if (!CanManage(listing))
+            {
+                return Forbid(); // forbid, not your listing - access denied
             }
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", listing.CategoryId);
             ViewData["MeetupLocationId"] = new SelectList(_context.MeetupLocations, "Id", "Name", listing.MeetupLocationId);
@@ -166,6 +166,7 @@ namespace PUPalit.Controllers
         }
 
         // GET: Listings/Delete/5
+        [Authorize]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -179,6 +180,10 @@ namespace PUPalit.Controllers
             {
                 return NotFound();
             }
+            if (!CanManage(listing))
+            {
+                return Forbid();
+            }
 
             return View(listing);
         }
@@ -186,6 +191,7 @@ namespace PUPalit.Controllers
         // POST: Listings/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var listing = await _context.Listings
@@ -193,6 +199,10 @@ namespace PUPalit.Controllers
                 .FirstOrDefaultAsync(l => l.Id == id);
             if (listing != null)
             {
+                if (!CanManage(listing))
+                {
+                    return Forbid();
+                }
                 // Delete the photo files too, not just the database rows
                 foreach (var photo in listing.Photos)
                 {
@@ -208,12 +218,20 @@ namespace PUPalit.Controllers
         // POST: Listings/DeletePhoto/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize]
         public async Task<IActionResult> DeletePhoto(int id)
         {
-            var photo = await _context.ListingPhotos.FindAsync(id);
+            var photo = await _context.ListingPhotos
+                .Include(p => p.Listing) // load the listing too, to check the owner
+                .FirstOrDefaultAsync(p => p.Id == id);
             if (photo == null)
             {
                 return NotFound();
+            }
+
+            if (photo.Listing == null || !CanManage(photo.Listing))
+            {
+                return Forbid();
             }
 
             DeletePhotoFile(photo.FilePath);
