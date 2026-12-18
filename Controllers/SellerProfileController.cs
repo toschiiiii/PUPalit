@@ -24,6 +24,9 @@ public class SellerProfileController : Controller
         _env = env;
     }
 
+    private static SellerType GetSellerType(ApplicationUser user) =>
+        user.UserType == UserType.Student ? SellerType.StudentLatag : SellerType.LocalBusiness;
+
     [HttpGet]
     public async Task<IActionResult> Create()
     {
@@ -42,7 +45,7 @@ public class SellerProfileController : Controller
         // Prepare view model for creating a new seller profile
         var viewModel = new SellerProfileViewModel
         {
-            SellerType = user.UserType == UserType.Student ? SellerType.StudentLatag : SellerType.LocalBusiness,
+            SellerType = GetSellerType(user),
             AvailableCategories = await _context.Categories.ToListAsync(),
         };
 
@@ -67,30 +70,6 @@ public class SellerProfileController : Controller
             viewModel.AvailableCategories = await _context.Categories.ToListAsync();
             return View(viewModel);
         }
-
-        string? photoPath = null;
-
-        if (viewModel.Photo is { Length: > 0 })
-        {
-            var ext = Path.GetExtension(viewModel.Photo.FileName).ToLowerInvariant();
-            string[] allowed = [".jpg", ".jpeg", ".png", ".webp"];
-            if (!allowed.Contains(ext) || viewModel.Photo.Length > 2 * 1024 * 1024)
-            {
-                ModelState.AddModelError(nameof(viewModel.Photo), "Only JPG, PNG, or WEBP up to 2 MB.");
-                return View(viewModel);
-            }
-
-            // Save the uploaded photo to wwwroot/uploads/shops
-            var folder = Path.Combine(_env.WebRootPath, "uploads", "shops");
-            Directory.CreateDirectory(folder);
-            var fileName = $"{Guid.NewGuid():N}{ext}";  
-            await using (var stream = System.IO.File.Create(Path.Combine(folder, fileName)))
-            {
-                await viewModel.Photo.CopyToAsync(stream);
-            }
-
-            photoPath = $"/uploads/shops/{fileName}";
-        }
         
         // Fetch the selected categories from the form
         var selectedCategories = await _context.Categories
@@ -101,9 +80,8 @@ public class SellerProfileController : Controller
         {
             SellerId = user.Id,
             ShopName = viewModel.ShopName,
-            PhotoPath = photoPath,
             Description = viewModel.Description,
-            SellerType = viewModel.SellerType,
+            SellerType = GetSellerType(user),
             Categories = selectedCategories
         };
 

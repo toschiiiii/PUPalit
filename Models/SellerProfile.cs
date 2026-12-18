@@ -21,8 +21,6 @@ public class SellerProfile
     [Required, StringLength(100), Display(Name = "Shop Name")]
     public string ShopName { get; set; } = string.Empty;
 
-    public string? PhotoPath { get; set; }
-
     [StringLength(1000)]
     public string? Description { get; set; }
 
