@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using PUPalit.Data;
 using PUPalit.Models;
@@ -54,6 +56,7 @@ namespace PUPalit.Controllers
         }
 
         // GET: Listings/Create
+        [Authorize(Roles = "Seller,Admin")]
         public IActionResult Create()
         {
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name");
@@ -66,6 +69,7 @@ namespace PUPalit.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Seller,Admin")]
         public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,MeetupLocationId")] Listing listing, List<IFormFile>? photos)
         {
             ValidatePhotos(photos); //checks the photos if they are valid
@@ -73,6 +77,7 @@ namespace PUPalit.Controllers
             {
                 _context.Add(listing);
                 listing.PostedAt = DateTime.UtcNow;
+                listing.SellerId = User.FindFirstValue(ClaimTypes.NameIdentifier); // the logged-in user is the seller
                 await SavePhotosAsync(listing, photos); //savs and adds the photo before the SaveChangesAsync so it can be saved in the database
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
