@@ -20,10 +20,14 @@ public class RegisterViewModel
         ErrorMessage = "Format: 2023-00123-MN-0")]
     public string StudentId { get; set; } = string.Empty;
 
+
     [Required, StringLength(100)]
+    public string College { get; set; } = string.Empty;
+
+    [Required, StringLength(100), Display(Name = "Program")]
     public string Course { get; set; } = string.Empty;
 
-    [Range(1, 6), Display(Name = "Year level")]
+    [Range(1, 5), Display(Name = "Year level")]
     public int YearLevel { get; set; } = 1;
 
     [Required, DataType(DataType.Password)]
@@ -83,10 +87,13 @@ public class ProfileViewModel
     [Required, StringLength(60), Display(Name = "Last name")]
     public string LastName { get; set; } = string.Empty;
 
-    [StringLength(100)]
-    public string? Course { get; set; }
+    [Required, StringLength(100)]
+    public string College { get; set; } = string.Empty;
 
-    [Range(1, 6), Display(Name = "Year level")]
+    [Required, StringLength(100), Display(Name = "Program")]
+    public string Course { get; set; } = string.Empty;
+
+    [Range(1, 5), Display(Name = "Year level")]
     public int? YearLevel { get; set; }
 
     [Display(Name = "Contact preference")]
