@@ -34,6 +34,11 @@
                 <span asp-validation-for="CategoryId" class="text-danger"></span>
             </div>
             <div class="form-group">
+                <label asp-for="CourseSubject" class="control-label"></label>
+                <input asp-for="CourseSubject" class="form-control" placeholder="Optional, e.g. BSCS or COMP 019" />
+                <span asp-validation-for="CourseSubject" class="text-danger"></span>
+            </div>
+            <div class="form-group">
                 <label asp-for="MeetupLocationId" class="control-label"></label>
                 <select asp-for="MeetupLocationId" class="form-select" asp-items="ViewBag.MeetupLocationId">
                     <option value="">No preference</option>
