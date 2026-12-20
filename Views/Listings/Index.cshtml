@@ -18,6 +18,12 @@
             <a asp-action="Mine">My listings</a>
         </p>
     }
+    @if (userId != null)
+    {
+        <p>
+        <a asp-controller="Wishlist" asp-action="Index">&#9825; My wishlist</a>
+        </p>
+    }
     <table class="table">
         <thead>
             <tr>
