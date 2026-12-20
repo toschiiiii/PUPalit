@@ -104,6 +104,13 @@
         </div>
     }
 </div>
+@if (userId != null && Model?.SellerId != userId)
+{
+    <form asp-controller="Wishlist" asp-action="Add" method="post" class="mb-3">
+        <input type="hidden" name="listingId" value="@Model?.Id" />
+        <button type="submit" class="btn btn-outline-danger btn-sm">&#9825; Save to wishlist</button>
+    </form>
+}
 <div>
     @if (isAdmin || (userId != null && Model?.SellerId == userId))
     {
