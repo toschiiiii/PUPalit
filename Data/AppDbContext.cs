@@ -29,6 +29,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<LookingForPost> LookingForPosts => Set<LookingForPost>();
 
     public DbSet<LookingForResponse> LookingForResponses => Set<LookingForResponse>();
+    
+    public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,6 +44,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         // Unique profile handle per account
         modelBuilder.Entity<ApplicationUser>()
             .HasIndex(u => u.ProfileHandle)
+            .IsUnique();
+
+
+        // User can save the same listing only once
+        modelBuilder.Entity<WishlistItem>()
+            .HasIndex(w => new { w.UserId, w.ListingId })
             .IsUnique();
 
         // Allow multiple categories per seller profile
