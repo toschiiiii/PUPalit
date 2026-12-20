@@ -1,4 +1,9 @@
 @model PUPalit.Models.Listing
+@using System.Security.Claims
+@{
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isAdmin = User.IsInRole("Admin");
+}
 
 @{
     ViewData["Title"] = "Details";
@@ -26,6 +31,23 @@
         </dt>
         <dd class="col-sm-10">
             @(Model.MeetupLocation?.Name ?? "No preference")
+        </dd>
+        <dt class="col-sm-2">
+            Seller
+        </dt>
+        <dd class="col-sm-10">
+            @if (Model.Seller != null)
+            {
+                <a href="/Profile/@Model.Seller.ProfileHandle">@Model.Seller.FullName</a>
+                @if (Model.Seller.UserType == PUPalit.Models.UserType.Student && Model.Seller.EmailConfirmed)
+                {
+                    <span class="badge bg-success ms-1">Verified Student</span>
+                }
+            }
+            else
+            {
+                <span class="text-muted">Unknown</span>
+            }
         </dd>
         <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.Title)
@@ -83,7 +105,10 @@
     }
 </div>
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
+    @if (isAdmin || (userId != null && Model?.SellerId == userId))
+    {
+        <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> <text>|</text>
+    }
     <a asp-controller="Messages" asp-action="Index" asp-route-listingId="@Model?.Id">Messages</a> |
     <a asp-controller="Offers" asp-action="Index" asp-route-listingId="@Model?.Id">Offers</a> |
     <a asp-controller="Reports" asp-action="Create" asp-route-listingId="@Model?.Id">Report</a> |
