@@ -404,6 +404,10 @@ namespace PUPalit.Migrations
                     b.Property<int>("Condition")
                         .HasColumnType("int");
 
+                    b.Property<string>("CourseSubject")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
