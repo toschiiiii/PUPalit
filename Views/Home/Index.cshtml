@@ -89,6 +89,10 @@ else
                         <h5 class="card-title">@item.Title</h5>
                         <p class="card-text fw-bold">₱@item.Price.ToString("N2")</p>
                         <p class="card-text small text-muted">@item.Category?.Name · @item.Condition</p>
+                        @if (!string.IsNullOrWhiteSpace(item.CourseSubject))
+                        {
+                            <span class="badge bg-secondary">@item.CourseSubject</span>
+                        }
                     </div>
                     <div class="card-footer bg-white">
                         <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id"
