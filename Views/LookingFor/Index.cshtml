@@ -6,7 +6,10 @@
     var maxDate = DateTime.Today.AddDays(30).ToString("yyyy-MM-dd");
 
     var currentName = ViewData["CurrentName"] as string ?? "";
+    var currentUserId = ViewData["CurrentUserId"] as string;
+    var counts = ViewData["ResponseCounts"] as Dictionary<int, int> ?? new Dictionary<int, int>();
     var isAdmin = User.IsInRole("Admin");
+    var canRespond = User.IsInRole("Seller") || isAdmin;
 
     string Money(decimal value) => value % 1 == 0
         ? value.ToString("0", System.Globalization.CultureInfo.InvariantCulture)
@@ -17,6 +20,10 @@
 
     <p>Can't find what you need? Post it here and sellers can reach out. Requests expire after 14 days unless you set a needed-by date.</p>
 
+    @if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
     @if (TempData["Error"] != null)
 {
     <div class="alert alert-danger">@TempData["Error"]</div>
@@ -36,6 +43,8 @@
         <tbody>
             @foreach (var item in Model)
         {
+            var isPoster = item.PosterId != null && item.PosterId == currentUserId;
+            var responseCount = counts.ContainsKey(item.Id) ? counts[item.Id] : 0;
             <tr>
                 <td>@item.Title</td>
                 <td>@item.Description</td>
@@ -59,6 +68,15 @@
                         else
                         {
                     <span class="text-muted">Open</span>
+                        }
+
+                        if (isPoster)
+                        {
+                    <a asp-action="Responses" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Responses (@responseCount)</a>
+                        }
+                        else if (canRespond && item.PosterId != null)
+                        {
+                    <a asp-action="Respond" asp-route-id="@item.Id" class="btn btn-primary btn-sm">I have this</a>
                         }
                     }
                     else if (item.IsExpired)

@@ -12,6 +12,9 @@ public class LookingForPost
     [Required, StringLength(50)]
     public string PosterName { get; set; } = string.Empty;
 
+    [StringLength(255)]
+    public string? PosterId { get; set; }
+
     [Required, StringLength(100)]
     public string Title { get; set; } = string.Empty;
 
