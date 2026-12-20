@@ -486,6 +486,10 @@ namespace PUPalit.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("PosterId")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.Property<string>("PosterName")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -502,6 +506,39 @@ namespace PUPalit.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("LookingForPosts");
+                });
+
+            modelBuilder.Entity("PUPalit.Models.LookingForResponse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LookingForPostId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.HasIndex("LookingForPostId");
+
+                    b.ToTable("LookingForResponses");
                 });
 
             modelBuilder.Entity("PUPalit.Models.MeetupLocation", b =>
@@ -747,6 +784,25 @@ namespace PUPalit.Migrations
                         .IsRequired();
 
                     b.Navigation("Listing");
+                });
+
+            modelBuilder.Entity("PUPalit.Models.LookingForResponse", b =>
+                {
+                    b.HasOne("PUPalit.Models.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PUPalit.Models.LookingForPost", "LookingForPost")
+                        .WithMany()
+                        .HasForeignKey("LookingForPostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("LookingForPost");
                 });
 
             modelBuilder.Entity("PUPalit.Models.Message", b =>

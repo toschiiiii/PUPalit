@@ -28,6 +28,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
     public DbSet<LookingForPost> LookingForPosts => Set<LookingForPost>();
 
+    public DbSet<LookingForResponse> LookingForResponses => Set<LookingForResponse>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
