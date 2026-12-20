@@ -44,7 +44,10 @@ else
                     <div class="card-footer bg-white">
                         <a asp-controller="Listings" asp-action="Details" asp-route-id="@listing.Id"
                            class="btn btn-sm btn-outline-primary">View</a>
-                        @* (the Remove button comes in the next step) *@
+                        <form asp-action="Remove" method="post" class="d-inline">
+                            <input type="hidden" name="listingId" value="@listing.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
                     </div>
                 </div>
             </div>

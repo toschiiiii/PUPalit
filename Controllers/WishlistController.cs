@@ -57,5 +57,26 @@ namespace PUPalit.Controllers
             TempData["Message"] = "Saved to your wishlist.";
             return RedirectToAction("Details", "Listings", new { id = listingId });
         }
+
+
+        // POST: Wishlist/Remove
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Remove(int listingId)
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            // Find MY saved row for this listing
+            var item = await _context.WishlistItems
+                .FirstOrDefaultAsync(w => w.UserId == userId && w.ListingId == listingId);
+            if (item != null)
+            {
+                _context.WishlistItems.Remove(item);
+                await _context.SaveChangesAsync();
+            }
+
+            TempData["Message"] = "Removed from your wishlist.";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
