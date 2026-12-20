@@ -27,7 +27,15 @@ public class SellerProfile
     [Required, Display(Name = "Seller Type")]
     public SellerType SellerType { get; set; }
 
+    public DateOnly? SellingTodayDate { get; set; }
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<Category> Categories { get; set; } = [];
+
+    public ICollection<SellerSchedule> Schedules { get; set; } = [];
+
+    public static DateOnly PhilippineToday() => DateOnly.FromDateTime(DateTime.UtcNow.AddHours(8));
+
+    public bool IsSellingToday => SellingTodayDate == PhilippineToday();
 }
