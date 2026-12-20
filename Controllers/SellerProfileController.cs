@@ -10,6 +10,9 @@ namespace PUPalit.Controllers;
 [Authorize(Roles = "Seller")]
 public class SellerProfileController : Controller
 {
+    private const long MaxPhotoFileSize = 2 * 1024 * 1024;
+    private static readonly string[] AllowedExtensions = { ".jpg", ".jpeg", ".png", ".webp" };
+
     private readonly AppDbContext _context;
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly IWebHostEnvironment _env;
@@ -26,6 +29,50 @@ public class SellerProfileController : Controller
 
     private static SellerType GetSellerType(ApplicationUser user) =>
         user.UserType == UserType.Student ? SellerType.StudentLatag : SellerType.LocalBusiness;
+
+    // Validates the uploaded photo for allowed extensions and size
+    private void ValidatePhoto(IFormFile? photo, string key) 
+    {
+        if (photo == null) return;
+
+        var ext = Path.GetExtension(photo.FileName).ToLowerInvariant();
+        if (!AllowedExtensions.Contains(ext) || photo.Length > MaxPhotoFileSize)
+        {
+            ModelState.AddModelError("key", $"Only JPG, PNG, or WEBP up to 2 MB.");
+        }
+    }
+
+    // Saves the photo to wwwroot/uploads/shops and returns the file path
+    private async Task<string> SavePhotoAsync(IFormFile photo)
+    {
+        var ext = Path.GetExtension(photo.FileName).ToLowerInvariant();
+        var folder = Path.Combine(_env.WebRootPath, "uploads", "shops");
+        Directory.CreateDirectory(folder);
+
+        var fileName = $"{Guid.NewGuid():N}{ext}";
+               
+        await using (var stream = System.IO.File.Create(Path.Combine(folder, fileName)))
+        {
+            await photo.CopyToAsync(stream);
+        }
+
+        return $"/uploads/shops/{fileName}";
+    }
+
+    // Deletes the photo in wwwroot/uploads/shops
+    private void DeletePhotoFile(string? filePath)
+    {
+        if (string.IsNullOrEmpty(filePath))
+        {
+            return;
+        }
+
+        var fullPath = Path.Combine(_env.WebRootPath, filePath.TrimStart('/'));
+        if (System.IO.File.Exists(fullPath))    
+        {
+            System.IO.File.Delete(fullPath);
+        }
+    }
 
     [HttpGet]
     public async Task<IActionResult> Create()
@@ -65,10 +112,18 @@ public class SellerProfileController : Controller
             ModelState.AddModelError(nameof(viewModel.SelectedCategoryIds), "Please select at least one category.");
         }
 
+        ValidatePhoto(viewModel.Photo, nameof(viewModel.Photo));
+
         if (!ModelState.IsValid)
         {
             viewModel.AvailableCategories = await _context.Categories.ToListAsync();
             return View(viewModel);
+        }
+
+        string? photoPath = null;
+        if (viewModel.Photo is { Length: > 0 })
+        {
+            photoPath = await SavePhotoAsync(viewModel.Photo);
         }
         
         // Fetch the selected categories from the form
@@ -80,6 +135,7 @@ public class SellerProfileController : Controller
         {
             SellerId = user.Id,
             ShopName = viewModel.ShopName,
+            PhotoPath = photoPath,
             Description = viewModel.Description,
             SellerType = GetSellerType(user),
             Categories = selectedCategories
@@ -144,6 +200,8 @@ public class SellerProfileController : Controller
             ModelState.AddModelError(nameof(viewModel.SelectedCategoryIds), "Please select at least one category.");
         }
 
+        ValidatePhoto(viewModel.Photo, nameof(viewModel.Photo));
+
         if (!ModelState.IsValid)
         {
             viewModel.AvailableCategories = await _context.Categories.ToListAsync();
@@ -157,12 +215,21 @@ public class SellerProfileController : Controller
         // Update the seller profile with the new values
         sellerProfile.ShopName = viewModel.ShopName;
         sellerProfile.Description = viewModel.Description;
-        
+
+        string? oldPhotoPath = null;
+        if (viewModel.Photo is { Length: > 0})
+        {
+            oldPhotoPath = sellerProfile.PhotoPath;
+            sellerProfile.PhotoPath = await SavePhotoAsync(viewModel.Photo);
+        }
+
         sellerProfile.Categories.Clear();
         foreach (var category in selectedCategories)
         {
             sellerProfile.Categories.Add(category);
         }
+
+        DeletePhotoFile(oldPhotoPath);
 
         await _context.SaveChangesAsync();
         return RedirectToAction("Index", "Profile", new

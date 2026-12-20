@@ -666,6 +666,9 @@ namespace PUPalit.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("varchar(1000)");
 
+                    b.Property<string>("PhotoPath")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("SellerId")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
