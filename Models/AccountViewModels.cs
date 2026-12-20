@@ -105,6 +105,9 @@ public class SellerProfileViewModel
     [Required, StringLength(100), Display(Name = "Shop Name")]
     public string ShopName { get; set; } = string.Empty;
 
+    [Display(Name = "Shop photo")]
+    public IFormFile? Photo { get; set; }
+
     [StringLength(1000)]
     public string? Description { get; set; }
 
