@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PUPalit.Data;
@@ -12,16 +14,27 @@ namespace PUPalit.Controllers
         private const int MaxDays = 30;
 
         private readonly AppDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public LookingForController(AppDbContext context)
+        public LookingForController(AppDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
+        }
+
+        // The name of the logged-in user, so nobody can pretend to be someone else
+        private async Task<string> CurrentNameAsync()
+        {
+            var me = await _userManager.GetUserAsync(User);
+            var name = me?.FullName ?? "";
+            return name.Length > 50 ? name[..50] : name;
         }
 
         // GET: LookingFor
         public async Task<IActionResult> Index()
         {
             var posts = await _context.LookingForPosts.ToListAsync();
+            ViewData["CurrentName"] = await CurrentNameAsync();
             return View(posts
                 .OrderBy(p => p.IsActive ? 0 : 1)
                 .ThenByDescending(p => p.CreatedAt)
@@ -31,12 +44,16 @@ namespace PUPalit.Controllers
         // POST: LookingFor/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize]
         [EnableRateLimiting("spam-guard")]
-        public async Task<IActionResult> Create([Bind("PosterName,Title,Description,Budget")] LookingForPost post, DateTime? neededBy)
+        public async Task<IActionResult> Create([Bind("Title,Description,Budget")] LookingForPost post, DateTime? neededBy)
         {
+            post.PosterName = await CurrentNameAsync();
+            ModelState.Remove(nameof(LookingForPost.PosterName));
+
             if (!ModelState.IsValid)
             {
-                TempData["Error"] = "Please enter your name and what you are looking for. The budget must be above 0.";
+                TempData["Error"] = "Please enter what you are looking for. The budget must be above 0.";
                 return RedirectToAction(nameof(Index));
             }
 
@@ -55,7 +72,6 @@ namespace PUPalit.Controllers
                 expiresAt = neededBy.Value.Date.AddDays(1).AddSeconds(-1).ToUniversalTime();
             }
 
-            post.PosterName = post.PosterName.Trim();
             post.Title = post.Title.Trim();
             if (post.Budget != null)
             {
@@ -83,6 +99,7 @@ namespace PUPalit.Controllers
         // POST: LookingFor/Close/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize]
         [EnableRateLimiting("spam-guard")]
         public async Task<IActionResult> Close(int id, string decision)
         {
@@ -90,6 +107,12 @@ namespace PUPalit.Controllers
             if (post == null)
             {
                 return NotFound();
+            }
+
+            // Only the person who posted it (or an admin) can close it
+            if (post.PosterName != await CurrentNameAsync() && !User.IsInRole("Admin"))
+            {
+                return Forbid();
             }
 
             if (!post.IsActive)
