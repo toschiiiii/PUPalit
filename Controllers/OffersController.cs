@@ -1,4 +1,7 @@
 ﻿using System.Globalization;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
@@ -7,13 +10,24 @@ using PUPalit.Models;
 
 namespace PUPalit.Controllers
 {
+    [Authorize]
     public class OffersController : Controller
     {
         private readonly AppDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public OffersController(AppDbContext context)
+        public OffersController(AppDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
+        }
+
+        // The name of the logged-in user, so nobody can pretend to be someone else
+        private async Task<string> CurrentNameAsync()
+        {
+            var me = await _userManager.GetUserAsync(User);
+            var name = me?.FullName ?? "";
+            return name.Length > 50 ? name[..50] : name;
         }
 
         // GET: Offers?listingId=5
@@ -29,6 +43,8 @@ namespace PUPalit.Controllers
             ViewData["ListingTitle"] = listing.Title;
             ViewData["ListingPrice"] = listing.Price;
             ViewData["ListingStatus"] = listing.Status;
+            ViewData["SellerId"] = listing.SellerId;
+            ViewData["CurrentName"] = await CurrentNameAsync();
             return View(await _context.Offers
                 .Where(o => o.ListingId == listingId)
                 .OrderByDescending(o => o.CreatedAt)
@@ -39,7 +55,7 @@ namespace PUPalit.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [EnableRateLimiting("spam-guard")]
-        public async Task<IActionResult> Create([Bind("ListingId,BuyerName,Amount")] Offer offer)
+        public async Task<IActionResult> Create([Bind("ListingId,Amount")] Offer offer)
         {
             var listing = await _context.Listings.FindAsync(offer.ListingId);
             if (listing == null)
@@ -47,13 +63,15 @@ namespace PUPalit.Controllers
                 return NotFound();
             }
 
+            offer.BuyerName = await CurrentNameAsync();
+            ModelState.Remove(nameof(Offer.BuyerName));
+
             if (!ModelState.IsValid)
             {
-                TempData["Error"] = "Please enter your name and an offer above 0.";
+                TempData["Error"] = "Please enter an offer above 0.";
                 return RedirectToAction(nameof(Index), new { listingId = offer.ListingId });
             }
 
-            offer.BuyerName = offer.BuyerName.Trim();
             offer.Amount = Math.Round(offer.Amount, 2);
 
             if (listing.Status != ListingStatus.Available)
@@ -96,6 +114,13 @@ namespace PUPalit.Controllers
             }
 
             var listing = offer.Listing!;
+
+            // Only the seller answers a new offer, and only the buyer answers a counter offer
+            var isSeller = User.IsInRole("Admin") || listing.SellerId == User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var isBuyer = offer.BuyerName == await CurrentNameAsync();
+            if (offer.Status == OfferStatus.Pending && !isSeller) return Forbid();
+            if (offer.Status == OfferStatus.Countered && !isBuyer) return Forbid();
+
             string? error = null;
 
             if (offer.Status == OfferStatus.Pending)
