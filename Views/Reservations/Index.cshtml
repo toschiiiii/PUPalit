@@ -1,0 +1,58 @@
+@model List<PUPalit.Models.Reservation>
+    @{
+    ViewData["Title"] = "Reservation requests";
+    }
+
+    <h1>Reservation requests</h1>
+    <p class="text-muted">Requests from buyers for your listings.</p>
+
+    @if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+    @if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+    @if (!Model.Any())
+{
+    <div class="alert alert-info">No reservation requests yet.</div>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Buyer</th>
+                <th>Note</th>
+                <th>Requested (UTC)</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+            <tr>
+                <td><a asp-controller="Listings" asp-action="Details" asp-route-id="@item.ListingId">@item.Listing?.Title</a></td>
+                <td><a href="/Profile/@item.Buyer?.ProfileHandle">@item.Buyer?.FullName</a></td>
+                <td>@item.Note</td>
+                <td>@item.RequestedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@item.Status</td>
+                <td>
+                    @if (item.Status == PUPalit.Models.ReservationStatus.Pending)
+                        {
+                    <form asp-action="Respond" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button type="submit" name="decision" value="confirm" class="btn btn-sm btn-success">Confirm</button>
+                        <button type="submit" name="decision" value="decline" class="btn btn-sm btn-outline-danger">Decline</button>
+                    </form>
+                        }
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+}

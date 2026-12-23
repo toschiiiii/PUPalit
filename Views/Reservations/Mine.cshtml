@@ -1,0 +1,37 @@
+@model List<PUPalit.Models.Reservation>
+    @{
+    ViewData["Title"] = "My reservations";
+    }
+
+    <h1>My reservations</h1>
+
+    @if (!Model.Any())
+{
+    <div class="alert alert-info">You haven't reserved any items yet.</div>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Pickup place</th>
+                <th>Your note</th>
+                <th>Requested (UTC)</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+            <tr>
+                <td><a asp-controller="Listings" asp-action="Details" asp-route-id="@item.ListingId">@item.Listing?.Title</a></td>
+                <td>@(item.Listing?.MeetupLocation?.Name ?? "No preference")</td>
+                <td>@item.Note</td>
+                <td>@item.RequestedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>@item.Status</td>
+            </tr>
+            }
+        </tbody>
+    </table>
+}
