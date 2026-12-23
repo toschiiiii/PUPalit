@@ -41,4 +41,6 @@ public class Listing
     [Display(Name = "Meetup location")]
     public int? MeetupLocationId { get; set; }
     public MeetupLocation? MeetupLocation { get; set; }
+    public string? SellerId { get; set; }
+    public ApplicationUser? Seller { get; set; }
 }

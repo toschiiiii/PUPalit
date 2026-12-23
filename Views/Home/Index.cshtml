@@ -65,6 +65,22 @@ else
         {
             <div class="col">
                 <div class="card h-100">
+                    @* Card picture: the listing's first photo, or a grey "No photo" box *@
+                    @{
+                        var firstPhoto = item.Photos.OrderBy(p => p.Id).FirstOrDefault();
+                    }
+                    @if (firstPhoto != null)
+                    {
+                        <img src="@firstPhoto.FilePath" alt="Photo of @item.Title"
+                             class="card-img-top" style="height: 180px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="card-img-top bg-light text-muted d-flex align-items-center justify-content-center"
+                             style="height: 180px;">
+                            No photo
+                        </div>
+                    }
                     <div class="card-body">
                         <h5 class="card-title">@item.Title</h5>
                         <p class="card-text fw-bold">₱@item.Price.ToString("N2")</p>

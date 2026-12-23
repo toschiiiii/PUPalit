@@ -15,10 +15,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<MeetupLocation> MeetupLocations => Set<MeetupLocation>();
 
     public DbSet<LagoonZone> LagoonZones => Set<LagoonZone>();
-  
+
     public DbSet<CampusEvent> CampusEvents => Set<CampusEvent>();
 
     public DbSet<ListingPhoto> ListingPhotos => Set<ListingPhoto>();
+
+    public DbSet<SellerProfile> SellerProfiles => Set<SellerProfile>();
+
+    public DbSet<Message> Messages => Set<Message>();
+
+    public DbSet<Offer> Offers => Set<Offer>();
+
+    public DbSet<LookingForPost> LookingForPosts => Set<LookingForPost>();
+
+    public DbSet<LookingForResponse> LookingForResponses => Set<LookingForResponse>();
+    
+    public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,6 +45,17 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         modelBuilder.Entity<ApplicationUser>()
             .HasIndex(u => u.ProfileHandle)
             .IsUnique();
+
+
+        // User can save the same listing only once
+        modelBuilder.Entity<WishlistItem>()
+            .HasIndex(w => new { w.UserId, w.ListingId })
+            .IsUnique();
+
+        // Allow multiple categories per seller profile
+        modelBuilder.Entity<SellerProfile>()
+            .HasMany(s => s.Categories)
+            .WithMany();
 
         modelBuilder.Entity<Category>().HasData(
             new Category { Id = 1, Name = "Textbooks" },

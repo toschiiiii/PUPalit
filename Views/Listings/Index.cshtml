@@ -1,14 +1,29 @@
 @model IEnumerable<PUPalit.Models.Listing>
+@using System.Security.Claims
+@{
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isAdmin = User.IsInRole("Admin");
+}
 
     @{
-    ViewData["Title"] = "Index";
+        ViewData["Title"] = ViewData["Heading"] ?? "Listings";
     }
 
-    <h1>Index</h1>
+    <h1>@ViewData["Title"]</h1>
 
-    <p>
-        <a asp-action="Create">Create New</a>
-    </p>
+    @if (User.IsInRole("Seller") || isAdmin)
+    {
+        <p>
+            <a asp-action="Create">Create New</a> |
+            <a asp-action="Mine">My listings</a>
+        </p>
+    }
+    @if (userId != null)
+    {
+        <p>
+        <a asp-controller="Wishlist" asp-action="Index">&#9825; My wishlist</a>
+        </p>
+    }
     <table class="table">
         <thead>
             <tr>
@@ -67,9 +82,14 @@
                     @Html.DisplayFor(modelItem => item.PostedAt)
                 </td>
                 <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                    @if (isAdmin || (userId != null && item.SellerId == userId))
+                    {
+                        <text> | </text>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                        <text> | </text>
+                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                    }
                 </td>
             </tr>
 }
