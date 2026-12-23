@@ -267,6 +267,30 @@ namespace PUPalit.Controllers
             return RedirectToAction(nameof(Edit), new { id = photo.ListingId });
         }
 
+        // POST: Listings/Renew/5
+        // Starts a new active period: 3 or 60 days from now
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize]
+        public async Task<IActionResult> Renew(int id)
+        {
+            var listing = await _context.Listings.FindAsync(id);
+            if (listing == null)
+            {
+                return NotFound();
+            }
+
+            if (!CanManage(listing))
+            {
+                return Forbid(); // only the owner or an admin can renew
+            }
+
+            listing.ExpiresAt = DateTime.UtcNow.AddDays(Listing.ActiveDays(listing.ItemType));
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Mine));
+        }
+
         // True if the logged-in user posted this listing, or is an admin
         private bool CanManage(Listing listing)
         {
