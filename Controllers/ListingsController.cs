@@ -31,7 +31,16 @@ namespace PUPalit.Controllers
         // GET: Listings
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Listings.Include(l => l.Category).ToListAsync());
+            var now = DateTime.UtcNow;
+            var query = _context.Listings.Include(l => l.Category).AsQueryable();
+
+            // Buyers and sellers only see active listings here
+            if (!User.IsInRole("Admin"))
+            {
+                query = query.Where(l => l.ExpiresAt == null || l.ExpiresAt > now);
+            }
+
+            return View(await query.ToListAsync());
         }
 
         // GET: Listings/Mine
