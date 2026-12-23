@@ -28,6 +28,10 @@ namespace PUPalit.Controllers
                 .AsNoTracking()
                 .Include(u => u.SellerProfile)
                     .ThenInclude(s => s!.Categories)
+                .Include(u => u.SellerProfile)
+                    .ThenInclude(s => s!.Schedules)
+                        .ThenInclude(z => z!.LagoonZone)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(u => u.ProfileHandle == profileHandle);
             
             if (user == null)

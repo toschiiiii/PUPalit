@@ -41,7 +41,6 @@ public class SellerScheduleController : Controller
         {
             Schedules = profile.Schedules.OrderBy(s => s.SortOrder).ThenBy(s => s.StartTime).ToList(),
             LagoonZones = await _context.LagoonZones.AsNoTracking().OrderBy(z => z.Name).ToListAsync(),
-            IsSellingToday = profile.IsSellingToday,
             NewTimeSlot = newTimeSlot ?? new SellerScheduleViewModel()
         };
     }
@@ -103,6 +102,12 @@ public class SellerScheduleController : Controller
         if (profile.Schedules.Any(s => s.Day == slot.Day && slot.StartTime < s.EndTime && s.StartTime < slot.EndTime))
         {
             ModelState.AddModelError(string.Empty, "This time slot conflicts with an existing schedule.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            var page = await BuildPageAsync(user.Id, slot);
+            return View(nameof(Index), page);
         }
 
         profile.Schedules.Add(new SellerSchedule

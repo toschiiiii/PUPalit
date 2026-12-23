@@ -22,6 +22,5 @@ public class SellerSchedulePageViewModel
 {
     public List<SellerSchedule> Schedules { get; set; } = new List<SellerSchedule>();
     public List<LagoonZone> LagoonZones { get; set; } = new List<LagoonZone>();
-    public bool IsSellingToday { get; set; }
     public SellerScheduleViewModel NewTimeSlot { get; set; } = new SellerScheduleViewModel();
 }
