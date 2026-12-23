@@ -832,7 +832,8 @@ namespace PUPalit.Migrations
                 {
                     b.HasOne("PUPalit.Models.LagoonZone", "LagoonZone")
                         .WithMany()
-                        .HasForeignKey("LagoonZoneId");
+                        .HasForeignKey("LagoonZoneId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("PUPalit.Models.SellerProfile", "SellerProfile")
                         .WithMany("Schedules")

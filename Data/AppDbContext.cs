@@ -55,6 +55,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             .HasForeignKey(s => s.SellerProfileId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        modelBuilder.Entity<SellerSchedule>()
+            .HasOne(s => s.LagoonZone)
+            .WithMany()
+            .HasForeignKey(s => s.LagoonZoneId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         modelBuilder.Entity<Category>().HasData(
             new Category { Id = 1, Name = "Textbooks" },
             new Category { Id = 2, Name = "Uniforms" },
