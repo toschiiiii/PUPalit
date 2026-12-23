@@ -12,7 +12,9 @@
 <h2>Lagoon Schedule</h2>
 <hr />
 
-<h4>Your time slots</h4>
+<h4 class="mb-1">Your time slots</h4>
+<p class="text-muted mb-2">All times are in Philippine Time (PHT / UTC+8).</p>
+
 @if (Model.Schedules.Count == 0)
 {
 	<p class="text-muted">No time slots yet. Add one below.</p>
@@ -61,13 +63,13 @@ else
 
 			<div class="form-group mb-3">
 				<label asp-for="NewTimeSlot.StartTime" class="control-label"></label>
-				<input asp-for="NewTimeSlot.StartTime" type="time" value="@Model.NewTimeSlot.StartTime.ToString("HH:mm")" class="form-select">
+				<input asp-for="NewTimeSlot.StartTime" type="time" value="@Model.NewTimeSlot.StartTime.ToString("HH:mm")" class="form-control">
 				<span asp-validation-for="NewTimeSlot.StartTime" class="text-danger"></span>
 			</div>
 
 			<div class="form-group mb-3">
 				<label asp-for="NewTimeSlot.EndTime" class="control-label"></label>
-				<input asp-for="NewTimeSlot.EndTime" type="time" value="@Model.NewTimeSlot.EndTime.ToString("HH:mm")" class="form-select">
+				<input asp-for="NewTimeSlot.EndTime" type="time" value="@Model.NewTimeSlot.EndTime.ToString("HH:mm")" class="form-control">
 				<span asp-validation-for="NewTimeSlot.EndTime" class="text-danger"></span>
 			</div>
 
