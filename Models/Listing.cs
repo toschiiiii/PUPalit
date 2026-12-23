@@ -43,4 +43,7 @@ public class Listing
     public MeetupLocation? MeetupLocation { get; set; }
     public string? SellerId { get; set; }
     public ApplicationUser? Seller { get; set; }
+
+    [StringLength(50), Display(Name = "Course/Subject")]
+    public string? CourseSubject { get; set; }
 }

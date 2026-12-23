@@ -177,6 +177,10 @@ namespace PUPalit.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("College")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("longtext");
@@ -403,6 +407,10 @@ namespace PUPalit.Migrations
 
                     b.Property<int>("Condition")
                         .HasColumnType("int");
+
+                    b.Property<string>("CourseSubject")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)

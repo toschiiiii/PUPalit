@@ -38,10 +38,45 @@ namespace PUPalit.Controllers
                     StudentId = u.StudentId,
                     UserType = u.UserType,
                     EmailConfirmed = u.EmailConfirmed,
+                    IsSuspended = await _userManager.IsLockedOutAsync(u),
                     Roles = string.Join(", ", await _userManager.GetRolesAsync(u))
                 });
             }
             return View(rows);
+        }
+
+        // ---------- Suspend / unsuspend (FR-ARM-5) ----------
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Suspend(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null) return NotFound();
+
+            if (await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                TempData["Error"] = "Admin accounts cannot be suspended.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            await _userManager.SetLockoutEnabledAsync(user, true);
+            await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            TempData["Success"] = $"{user.FullName} was suspended.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Unsuspend(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null) return NotFound();
+
+            await _userManager.SetLockoutEndDateAsync(user, null);
+            await _userManager.ResetAccessFailedCountAsync(user);
+
+            TempData["Success"] = $"{user.FullName} was unsuspended.";
+            return RedirectToAction(nameof(Index));
         }
 
         // ---------- Create stall owner account (FR-UAM-6) ----------

@@ -21,6 +21,7 @@ namespace PUPalit.Controllers
         {
             var model = new StatsViewModel
             {
+                TotalUsers = await _context.Users.CountAsync(),
                 ActiveListings = await _context.Listings.CountAsync(l => l.Status == ListingStatus.Available),
                 ItemsSold = await _context.Listings.CountAsync(l => l.Status == ListingStatus.Sold),
                 TopCategories = await _context.Categories
