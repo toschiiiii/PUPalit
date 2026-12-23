@@ -35,6 +35,11 @@ namespace PUPalit.Controllers
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid) return View(model);
+            if (!ProgramOption.IsValid(model.College, model.Course))
+            {
+                ModelState.AddModelError(nameof(model.Course), "Please choose a college and a program from the list.");
+                return View(model);
+            }
 
             var email = model.Email.Trim().ToLowerInvariant();
             var studentId = model.StudentId.Trim().ToUpperInvariant();
@@ -52,7 +57,8 @@ namespace PUPalit.Controllers
                 FirstName = model.FirstName.Trim(),
                 LastName = model.LastName.Trim(),
                 StudentId = studentId,
-                Course = model.Course.Trim(),
+                College = model.College,
+                Course = model.Course,
                 YearLevel = model.YearLevel,
                 UserType = UserType.Student
             };
@@ -110,6 +116,7 @@ namespace PUPalit.Controllers
         {
             ViewData["ReturnUrl"] = returnUrl;
             if (!ModelState.IsValid) return View(model);
+            
 
             var user = await _userManager.FindByEmailAsync(model.Email.Trim());
 
@@ -201,7 +208,8 @@ namespace PUPalit.Controllers
             {
                 FirstName = user.FirstName,
                 LastName = user.LastName,
-                Course = user.Course,
+                College = user.College ?? string.Empty,
+                Course = user.Course ?? string.Empty,
                 YearLevel = user.YearLevel,
                 ContactPreference = user.ContactPreference,
                 PhotoPath = user.PhotoPath,
@@ -217,6 +225,12 @@ namespace PUPalit.Controllers
 
             model.PhotoPath = user.PhotoPath;
             if (!ModelState.IsValid) return View(model);
+
+            if (!ProgramOption.IsValid(model.College, model.Course))
+            {
+                ModelState.AddModelError(nameof(model.Course), "Please choose a college and a program from the list.");
+                return View(model);
+            }
 
             if (model.Photo is { Length: > 0 })
             {

@@ -26,6 +26,9 @@ public class ApplicationUser : IdentityUser
     public string? StudentId { get; set; }
 
     [StringLength(100)]
+    public string? College { get; set; }
+
+    [StringLength(100)]
     public string? Course { get; set; }
 
     public int? YearLevel { get; set; }
