@@ -16,7 +16,7 @@ namespace PUPalit.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string? q, int? categoryId, ItemCondition? condition, decimal? minPrice, decimal? maxPrice, string? sort, int page = 1)
+        public async Task<IActionResult> Index(string? q, int? categoryId, ItemCondition? condition, decimal? minPrice, decimal? maxPrice, string? course, string? sort, int page = 1)
         {
             // Start a query, show available listing only and the category that they choose
             var query = _context.Listings
@@ -41,6 +41,11 @@ namespace PUPalit.Controllers
                 query = query.Where(l => l.Price >= minPrice.Value);
             if (maxPrice.HasValue)
                 query = query.Where(l => l.Price <= maxPrice.Value);
+            if (!string.IsNullOrWhiteSpace(course))
+            {
+                var courseText = course.Trim();
+                query = query.Where(l => l.CourseSubject != null && l.CourseSubject.Contains(courseText));
+            }
 
             // Sorting (FR-SBM-4). Id is a tie-breaker so pages stay stable.
             sort ??= "newest";
@@ -74,6 +79,7 @@ namespace PUPalit.Controllers
                 Condition = condition,
                 MinPrice = minPrice,
                 MaxPrice = maxPrice,
+                Course = course,
                 Sort = sort,
                 Categories = new SelectList(
                     await _context.Categories.OrderBy(c => c.Name == "Other").ThenBy(c => c.Name).ToListAsync(),

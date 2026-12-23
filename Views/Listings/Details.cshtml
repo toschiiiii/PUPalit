@@ -27,6 +27,12 @@
             @Html.DisplayFor(model => model.Category!.Name)
         </dd>
         <dt class="col-sm-2">
+            @Html.DisplayNameFor(model => model.CourseSubject)
+        </dt>
+        <dd class="col-sm-10">
+            @(string.IsNullOrWhiteSpace(Model.CourseSubject) ? "Not specified" : Model.CourseSubject)
+        </dd>
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.MeetupLocationId)
         </dt>
         <dd class="col-sm-10">
