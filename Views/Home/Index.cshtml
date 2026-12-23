@@ -91,7 +91,7 @@ else
                         <p class="card-text small text-muted">@item.Category?.Name · @item.Condition</p>
                         @if (!string.IsNullOrWhiteSpace(item.CourseSubject))
                         {
-                            <span class="badge bg-secondary">@item.CourseSubject</span>
+                            <span class="badge bg-secondary d-inline-block text-truncate mw-100" title="@item.CourseSubject">@item.CourseSubject</span>
                         }
                     </div>
                     <div class="card-footer bg-white">
