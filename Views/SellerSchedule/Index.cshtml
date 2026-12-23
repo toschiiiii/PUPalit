@@ -1,0 +1,95 @@
+﻿@model PUPalit.Models.SellerSchedulePageViewModel
+
+@{
+	ViewData["Title"] = "Lagoon Schedule";
+
+	var days = new[]
+	{
+		DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
+	}.Select(d => new SelectListItem(d.ToString(), ((int)d).ToString()));
+}
+
+<h2>Lagoon Schedule</h2>
+<hr />
+
+<h4 class="mb-1">Your time slots</h4>
+<p class="text-muted mb-2">All times are in Philippine Time (PHT / UTC+8).</p>
+
+@if (Model.Schedules.Count == 0)
+{
+	<p class="text-muted">No time slots yet. Add one below.</p>
+}
+else
+{
+	<table class="table" style="max-width: 600px;">
+		<thead>
+			<tr>
+				<th>Day</th>
+				<th>Time</th>
+				<th>Lagoon Zone</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var s in Model.Schedules)
+			{
+				<tr>
+					<td>@s.Day</td>
+					<td>@s.StartTime.ToString("h:mm tt") - @s.EndTime.ToString("h:mm tt")</td>
+					<td>@(s.LagoonZone?.Name ?? "-")</td>
+					<td class="text-end">
+						<form asp-action="Delete" method="post" class="d-inline">
+							<input type="hidden" name="id" value="@s.Id" />
+							<button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+						</form>
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+
+<h4 class="mt-4">Add a time slot</h4>
+<div class="row">
+	<div class="col-md-4">
+		<form asp-action="Add" method="post">
+			<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+			
+			<div class="form-group mb-3">
+				<label asp-for="NewTimeSlot.Day" class="control-label"></label>
+				<select asp-for="NewTimeSlot.Day" asp-items="days" class="form-select"></select>
+				<span asp-validation-for="NewTimeSlot.Day" class="text-danger"></span>
+			</div>
+
+			<div class="form-group mb-3">
+				<label asp-for="NewTimeSlot.StartTime" class="control-label"></label>
+				<input asp-for="NewTimeSlot.StartTime" type="time" value="@Model.NewTimeSlot.StartTime.ToString("HH:mm")" class="form-control">
+				<span asp-validation-for="NewTimeSlot.StartTime" class="text-danger"></span>
+			</div>
+
+			<div class="form-group mb-3">
+				<label asp-for="NewTimeSlot.EndTime" class="control-label"></label>
+				<input asp-for="NewTimeSlot.EndTime" type="time" value="@Model.NewTimeSlot.EndTime.ToString("HH:mm")" class="form-control">
+				<span asp-validation-for="NewTimeSlot.EndTime" class="text-danger"></span>
+			</div>
+
+			<div class="form-group mb-3">
+				<label asp-for="NewTimeSlot.LagoonZoneId" class="control-label"></label>
+				<select asp-for="NewTimeSlot.LagoonZoneId" asp-items="new SelectList(Model.LagoonZones, nameof(PUPalit.Models.LagoonZone.Id), nameof(PUPalit.Models.LagoonZone.Name))" class="form-select">
+					<option value="">Not specified</option>
+				</select>
+				<span asp-validation-for="NewTimeSlot.LagoonZoneId" class="text-danger"></span>
+			</div>
+
+			<div class="form-group">
+				<input type="submit" value="Add slot" class="btn btn-primary"/>
+			</div>
+		</form>
+	</div>
+</div>
+
+@section Scripts {
+@{
+		await Html.RenderPartialAsync("_ValidationScriptsPartial");
+	}
+}

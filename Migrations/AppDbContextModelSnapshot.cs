@@ -684,6 +684,9 @@ namespace PUPalit.Migrations
                     b.Property<int>("SellerType")
                         .HasColumnType("int");
 
+                    b.Property<DateOnly?>("SellingTodayDate")
+                        .HasColumnType("date");
+
                     b.Property<string>("ShopName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -697,7 +700,7 @@ namespace PUPalit.Migrations
                     b.ToTable("SellerProfiles");
                 });
 
-            modelBuilder.Entity("PUPalit.Models.WishlistItem", b =>
+            modelBuilder.Entity("PUPalit.Models.SellerSchedule", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -705,6 +708,38 @@ namespace PUPalit.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("Day")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time(6)");
+
+                    b.Property<int?>("LagoonZoneId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SellerProfileId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time(6)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LagoonZoneId");
+
+                    b.HasIndex("SellerProfileId");
+
+                    b.ToTable("SellerSchedules");
+                });
+                  
+            modelBuilder.Entity("PUPalit.Models.WishlistItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");                    
+                    
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                  
                     b.Property<DateTime>("AddedAt")
                         .HasColumnType("datetime(6)");
 
@@ -888,6 +923,24 @@ namespace PUPalit.Migrations
                     b.Navigation("Seller");
                 });
 
+            modelBuilder.Entity("PUPalit.Models.SellerSchedule", b =>
+                {
+                    b.HasOne("PUPalit.Models.LagoonZone", "LagoonZone")
+                        .WithMany()
+                        .HasForeignKey("LagoonZoneId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("PUPalit.Models.SellerProfile", "SellerProfile")
+                        .WithMany("Schedules")
+                        .HasForeignKey("SellerProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LagoonZone");
+
+                    b.Navigation("SellerProfile");
+                });
+                  
             modelBuilder.Entity("PUPalit.Models.WishlistItem", b =>
                 {
                     b.HasOne("PUPalit.Models.Listing", "Listing")
@@ -915,6 +968,11 @@ namespace PUPalit.Migrations
             modelBuilder.Entity("PUPalit.Models.Listing", b =>
                 {
                     b.Navigation("Photos");
+                });
+
+            modelBuilder.Entity("PUPalit.Models.SellerProfile", b =>
+                {
+                    b.Navigation("Schedules");
                 });
 #pragma warning restore 612, 618
         }
