@@ -21,7 +21,7 @@
 }
 else
 {
-	<table class="table" style="max-width: 600px;">
+	<table class="table" style="max-width: 800px;">
 		<thead>
 			<tr>
 				<th>Day</th>
@@ -38,6 +38,7 @@ else
 					<td>@s.StartTime.ToString("h:mm tt") - @s.EndTime.ToString("h:mm tt")</td>
 					<td>@(s.LagoonZone?.Name ?? "-")</td>
 					<td class="text-end">
+						<a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-outline-primary btn-sm">Edit</a>
 						<form asp-action="Delete" method="post" class="d-inline">
 							<input type="hidden" name="id" value="@s.Id" />
 							<button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
@@ -61,16 +62,18 @@ else
 				<span asp-validation-for="NewTimeSlot.Day" class="text-danger"></span>
 			</div>
 
-			<div class="form-group mb-3">
-				<label asp-for="NewTimeSlot.StartTime" class="control-label"></label>
-				<input asp-for="NewTimeSlot.StartTime" type="time" value="@Model.NewTimeSlot.StartTime.ToString("HH:mm")" class="form-control">
-				<span asp-validation-for="NewTimeSlot.StartTime" class="text-danger"></span>
-			</div>
+			<div class="row mb-3">
+				<div class="col-6">
+					<label asp-for="NewTimeSlot.StartTime" class="control-label"></label>
+					<input asp-for="NewTimeSlot.StartTime" type="time" value="@Model.NewTimeSlot.StartTime.ToString("HH:mm")" class="form-control">
+					<span asp-validation-for="NewTimeSlot.StartTime" class="text-danger"></span>
+				</div>
 
-			<div class="form-group mb-3">
+				<div class="col-6">
 				<label asp-for="NewTimeSlot.EndTime" class="control-label"></label>
 				<input asp-for="NewTimeSlot.EndTime" type="time" value="@Model.NewTimeSlot.EndTime.ToString("HH:mm")" class="form-control">
 				<span asp-validation-for="NewTimeSlot.EndTime" class="text-danger"></span>
+				</div>
 			</div>
 
 			<div class="form-group mb-3">

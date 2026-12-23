@@ -24,3 +24,11 @@ public class SellerSchedulePageViewModel
     public List<LagoonZone> LagoonZones { get; set; } = new List<LagoonZone>();
     public SellerScheduleViewModel NewTimeSlot { get; set; } = new SellerScheduleViewModel();
 }
+
+public class SellerScheduleEditViewModel
+{
+    public int Id { get; set; }
+    public List<SellerSchedule> Schedules { get; set; } = new List<SellerSchedule>();
+    public List<LagoonZone> LagoonZones { get; set; } = new List<LagoonZone>();
+    public SellerScheduleViewModel TimeSlot { get; set; } = new SellerScheduleViewModel();
+}
