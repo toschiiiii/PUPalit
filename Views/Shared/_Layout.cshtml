@@ -38,6 +38,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="LookingFor" asp-action="Index">Looking For</a>
                         </li>
+
                         @if (User.IsInRole("Admin"))
                         {
                         <li class="nav-item dropdown">
@@ -50,6 +51,19 @@
                                 <li><a class="dropdown-item" asp-controller="Reports" asp-action="Index">Reports</a></li>
                                 <li><a class="dropdown-item" asp-controller="Stats" asp-action="Index">Statistics</a></li>
                             </ul>
+                        </li>
+                        }
+
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Reservations" asp-action="Mine">My Reservations</a>
+                        </li>
+                        }
+                        @if (User.IsInRole("Seller"))
+                        {
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Reservations" asp-action="Index">Reservation Requests</a>
                         </li>
                         }
                     </ul>
