@@ -5,6 +5,12 @@
     var minDate = DateTime.Today.ToString("yyyy-MM-dd");
     var maxDate = DateTime.Today.AddDays(30).ToString("yyyy-MM-dd");
 
+    var currentName = ViewData["CurrentName"] as string ?? "";
+    var currentUserId = ViewData["CurrentUserId"] as string;
+    var counts = ViewData["ResponseCounts"] as Dictionary<int, int> ?? new Dictionary<int, int>();
+    var isAdmin = User.IsInRole("Admin");
+    var canRespond = User.IsInRole("Seller") || isAdmin;
+
     string Money(decimal value) => value % 1 == 0
         ? value.ToString("0", System.Globalization.CultureInfo.InvariantCulture)
         : value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
@@ -14,6 +20,10 @@
 
     <p>Can't find what you need? Post it here and sellers can reach out. Requests expire after 14 days unless you set a needed-by date.</p>
 
+    @if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
     @if (TempData["Error"] != null)
 {
     <div class="alert alert-danger">@TempData["Error"]</div>
@@ -31,26 +41,21 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model) {
+            @foreach (var item in Model)
+        {
+            var isPoster = item.PosterId != null && item.PosterId == currentUserId;
+            var responseCount = counts.ContainsKey(item.Id) ? counts[item.Id] : 0;
             <tr>
-                <td>
-                    @item.Title
-                </td>
-                <td>
-                    @item.Description
-                </td>
-                <td>
-                    @(item.Budget == null ? "Any price" : Money(item.Budget.Value))
-                </td>
-                <td>
-                    @item.PosterName
-                </td>
-                <td>
-                    @item.ExpiresAt.ToLocalTime().ToString("MMM d, yyyy")
-                </td>
+                <td>@item.Title</td>
+                <td>@item.Description</td>
+                <td>@(item.Budget == null ? "Any price" : Money(item.Budget.Value))</td>
+                <td>@item.PosterName</td>
+                <td>@item.ExpiresAt.ToLocalTime().ToString("MMM d, yyyy")</td>
                 <td>
                     @if (item.IsActive)
-                {
+                    {
+                        if (isAdmin || item.PosterName == currentName)
+                        {
                     <form asp-action="Close" asp-route-id="@item.Id" class="d-inline">
                         <input type="hidden" name="decision" value="found" />
                         <button type="submit" class="btn btn-success btn-sm">Found</button>
@@ -59,29 +64,45 @@
                         <input type="hidden" name="decision" value="cancel" />
                         <button type="submit" class="btn btn-secondary btn-sm">Cancel</button>
                     </form>
-                }
-                else if (item.IsExpired)
-                {
+                        }
+                        else
+                        {
+                    <span class="text-muted">Open</span>
+                        }
+
+                        if (isPoster)
+                        {
+                    <a asp-action="Responses" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Responses (@responseCount)</a>
+                        }
+                        else if (canRespond && item.PosterId != null)
+                        {
+                    <a asp-action="Respond" asp-route-id="@item.Id" class="btn btn-primary btn-sm">I have this</a>
+                        }
+                    }
+                    else if (item.IsExpired)
+                    {
                     <span class="text-muted">Expired</span>
-                }
-                else
-                {
+                    }
+                    else
+                    {
                     <span class="text-muted">@item.Status</span>
-                }
+                    }
                 </td>
             </tr>
-}
+        }
         </tbody>
     </table>
 
     <h4>Post a request</h4>
+    @if (User.Identity?.IsAuthenticated != true)
+{
+    <p><a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/LookingFor">Log in</a> to post a request.</p>
+}
+else
+{
     <div class="row">
         <div class="col-md-4">
             <form asp-action="Create">
-                <div class="form-group">
-                    <label class="control-label">Your name</label>
-                    <input name="PosterName" class="form-control" maxlength="50" />
-                </div>
                 <div class="form-group">
                     <label class="control-label">What are you looking for?</label>
                     <input name="Title" class="form-control" maxlength="100" />
@@ -105,3 +126,4 @@
             </form>
         </div>
     </div>
+}

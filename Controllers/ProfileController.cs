@@ -45,6 +45,7 @@ namespace PUPalit.Controllers
             {
                 FullName = user.FullName,
                 ProfileHandle = user.ProfileHandle,
+                PhotoPath = user.PhotoPath,
                 UserType = user.UserType,
                 Course = user.Course,
                 YearLevel = user.YearLevel,
@@ -63,6 +64,7 @@ namespace PUPalit.Controllers
     {
         public string FullName { get; set; } = string.Empty;
         public string ProfileHandle { get; set; } = string.Empty;
+        public string? PhotoPath { get; set; }
         public UserType UserType { get; set; }
         public string? Course { get; set; }
         public int? YearLevel { get; set; }

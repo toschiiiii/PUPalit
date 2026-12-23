@@ -177,6 +177,10 @@ namespace PUPalit.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("College")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("longtext");
@@ -404,6 +408,10 @@ namespace PUPalit.Migrations
                     b.Property<int>("Condition")
                         .HasColumnType("int");
 
+                    b.Property<string>("CourseSubject")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
@@ -486,6 +494,10 @@ namespace PUPalit.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<string>("PosterId")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.Property<string>("PosterName")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -502,6 +514,39 @@ namespace PUPalit.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("LookingForPosts");
+                });
+
+            modelBuilder.Entity("PUPalit.Models.LookingForResponse", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LookingForPostId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.HasIndex("LookingForPostId");
+
+                    b.ToTable("LookingForResponses");
                 });
 
             modelBuilder.Entity("PUPalit.Models.MeetupLocation", b =>
@@ -629,6 +674,9 @@ namespace PUPalit.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("varchar(1000)");
 
+                    b.Property<string>("PhotoPath")
+                        .HasColumnType("longtext");
+
                     b.Property<string>("SellerId")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
@@ -682,6 +730,34 @@ namespace PUPalit.Migrations
                     b.HasIndex("SellerProfileId");
 
                     b.ToTable("SellerSchedules");
+                });
+                  
+            modelBuilder.Entity("PUPalit.Models.WishlistItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");                    
+                    
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+                  
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ListingId");
+
+                    b.HasIndex("UserId", "ListingId")
+                        .IsUnique();
+
+                    b.ToTable("WishlistItems");
                 });
 
             modelBuilder.Entity("CategorySellerProfile", b =>
@@ -784,6 +860,25 @@ namespace PUPalit.Migrations
                     b.Navigation("Listing");
                 });
 
+            modelBuilder.Entity("PUPalit.Models.LookingForResponse", b =>
+                {
+                    b.HasOne("PUPalit.Models.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PUPalit.Models.LookingForPost", "LookingForPost")
+                        .WithMany()
+                        .HasForeignKey("LookingForPostId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("LookingForPost");
+                });
+
             modelBuilder.Entity("PUPalit.Models.Message", b =>
                 {
                     b.HasOne("PUPalit.Models.Listing", "Listing")
@@ -844,6 +939,25 @@ namespace PUPalit.Migrations
                     b.Navigation("LagoonZone");
 
                     b.Navigation("SellerProfile");
+                });
+                  
+            modelBuilder.Entity("PUPalit.Models.WishlistItem", b =>
+                {
+                    b.HasOne("PUPalit.Models.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("PUPalit.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("PUPalit.Models.ApplicationUser", b =>

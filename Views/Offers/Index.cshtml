@@ -5,6 +5,10 @@
     var price = (decimal)ViewData["ListingPrice"]!;
     var isAvailable = (PUPalit.Models.ListingStatus)ViewData["ListingStatus"]! == PUPalit.Models.ListingStatus.Available;
 
+    var currentName = ViewData["CurrentName"] as string ?? "";
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    var isSeller = User.IsInRole("Admin") || (userId != null && (ViewData["SellerId"] as string) == userId);
+
     string Money(decimal value) => value % 1 == 0
         ? value.ToString("0", System.Globalization.CultureInfo.InvariantCulture)
         : value.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
@@ -31,31 +35,28 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model) {
+            @foreach (var item in Model)
+        {
+            var isBuyer = item.BuyerName == currentName;
             <tr>
-                <td>
-                    @item.BuyerName
-                </td>
-                <td>
-                    @Money(item.Amount)
-                </td>
-                <td>
-                    @(item.CounterAmount == null ? "" : Money(item.CounterAmount.Value))
-                </td>
+                <td>@item.BuyerName</td>
+                <td>@Money(item.Amount)</td>
+                <td>@(item.CounterAmount == null ? "" : Money(item.CounterAmount.Value))</td>
                 <td>
                     @if (item.Status == PUPalit.Models.OfferStatus.Accepted)
-                {
+                    {
                     <span>Accepted at @Money(item.CounterAmount ?? item.Amount)</span>
-                }
-                else
-                {
+                    }
+                    else
+                    {
                     @item.Status
-                }
+                    }
                 </td>
                 <td>
                     @if (item.Status == PUPalit.Models.OfferStatus.Pending)
-                {
-                    <small class="text-muted">Seller:</small>
+                    {
+                        if (isSeller)
+                        {
                     <form asp-action="Respond" asp-route-id="@item.Id" class="d-inline">
                         <input type="hidden" name="decision" value="accept" />
                         <button type="submit" class="btn btn-success btn-sm">Accept</button>
@@ -69,10 +70,16 @@
                         <input type="number" name="counterAmount" step="0.01" placeholder="Above @Money(item.Amount)" class="form-control form-control-sm d-inline w-auto" />
                         <button type="submit" class="btn btn-warning btn-sm">Counter</button>
                     </form>
-                }
-                else if (item.Status == PUPalit.Models.OfferStatus.Countered)
-                {
-                    <small class="text-muted">Buyer:</small>
+                        }
+                        else
+                        {
+                    <small class="text-muted">Waiting for the seller</small>
+                        }
+                    }
+                    else if (item.Status == PUPalit.Models.OfferStatus.Countered)
+                    {
+                        if (isBuyer)
+                        {
                     <form asp-action="Respond" asp-route-id="@item.Id" class="d-inline">
                         <input type="hidden" name="decision" value="accept-counter" />
                         <button type="submit" class="btn btn-success btn-sm">Accept counter</button>
@@ -81,24 +88,33 @@
                         <input type="hidden" name="decision" value="decline-counter" />
                         <button type="submit" class="btn btn-secondary btn-sm">Decline</button>
                     </form>
-                }
+                        }
+                        else
+                        {
+                    <small class="text-muted">Waiting for the buyer</small>
+                        }
+                    }
                 </td>
             </tr>
-}
+        }
         </tbody>
     </table>
 
     <h4>Make an offer</h4>
-    @if (isAvailable)
+    @if (!isAvailable)
+{
+    <p>This item is no longer open for offers.</p>
+}
+else if (isSeller)
+{
+    <p class="text-muted">This is your listing, so you cannot make an offer on it.</p>
+}
+else
 {
     <div class="row">
         <div class="col-md-4">
             <form asp-action="Create">
                 <input type="hidden" name="ListingId" value="@ViewData["ListingId"]" />
-                <div class="form-group">
-                    <label class="control-label">Your name</label>
-                    <input name="BuyerName" class="form-control" maxlength="50" />
-                </div>
                 <div class="form-group">
                     <label class="control-label">Your offer (up to @Money(price))</label>
                     <input type="number" name="Amount" step="0.01" min="0.01" class="form-control" />
@@ -109,10 +125,6 @@
             </form>
         </div>
     </div>
-}
-else
-{
-    <p>This item is no longer open for offers.</p>
 }
 
     <div>

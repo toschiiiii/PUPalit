@@ -1,0 +1,56 @@
+﻿@model List<PUPalit.Models.WishlistItem>
+@{
+    ViewData["Title"] = "My wishlist";
+}
+
+<h1 class="mb-3">My wishlist</h1>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You haven't saved any listings yet.</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        @foreach (var item in Model)
+        {
+            var listing = item.Listing!;
+            var firstPhoto = listing.Photos.OrderBy(p => p.Id).FirstOrDefault();
+
+            <div class="col">
+                <div class="card h-100">
+                    @if (firstPhoto != null)
+                    {
+                        <img src="@firstPhoto.FilePath" alt="Photo of @listing.Title"
+                             class="card-img-top" style="height: 180px; object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="card-img-top bg-light text-muted d-flex align-items-center justify-content-center"
+                             style="height: 180px;">
+                            No photo
+                        </div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@listing.Title</h5>
+                        <p class="card-text fw-bold">₱@listing.Price.ToString("N2")</p>
+                        <p class="card-text small text-muted">@listing.Category?.Name · @listing.Status</p>
+                    </div>
+                    <div class="card-footer bg-white">
+                        <a asp-controller="Listings" asp-action="Details" asp-route-id="@listing.Id"
+                           class="btn btn-sm btn-outline-primary">View</a>
+                        <form asp-action="Remove" method="post" class="d-inline">
+                            <input type="hidden" name="listingId" value="@listing.Id" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
