@@ -96,6 +96,7 @@ namespace PUPalit.Controllers
                 _context.Add(listing);
                 listing.PostedAt = DateTime.UtcNow;
                 listing.SellerId = User.FindFirstValue(ClaimTypes.NameIdentifier); // the logged-in user is the seller
+                listing.ExpiresAt = listing.PostedAt.AddDays(Listing.ActiveDays(listing.ItemType)); // 3 or 60 days
                 await SavePhotosAsync(listing, photos); //savs and adds the photo before the SaveChangesAsync so it can be saved in the database
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -146,7 +147,7 @@ namespace PUPalit.Controllers
             // Get the real owner and posted date from the database 
             var original = await _context.Listings
                 .Where(l => l.Id == id)
-                .Select(l => new { l.SellerId, l.PostedAt })
+                .Select(l => new { l.SellerId, l.PostedAt, l.ExpiresAt })
                 .FirstOrDefaultAsync();
             if (original == null)
             {
@@ -154,6 +155,7 @@ namespace PUPalit.Controllers
             }
             listing.SellerId = original.SellerId;
             listing.PostedAt = original.PostedAt;
+            listing.ExpiresAt = original.ExpiresAt;
 
             if (!CanManage(listing))
             {

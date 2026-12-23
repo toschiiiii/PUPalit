@@ -24,6 +24,10 @@ namespace PUPalit.Controllers
                 .Include(l => l.Photos) // also load each listing's photos, for the card picture
                 .Where(l => l.Status == ListingStatus.Available); // .where keeps only those listings 
 
+            // Hide archived listings
+            var now = DateTime.UtcNow;
+            query = query.Where(l => l.ExpiresAt == null || l.ExpiresAt > now);
+
             // Keyword search in title and description (FR-SBM-2)
             if (!string.IsNullOrWhiteSpace(q)) //If the box is empty, we skip the search and show everything
             {
