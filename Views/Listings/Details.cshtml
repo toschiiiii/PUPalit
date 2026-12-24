@@ -16,6 +16,11 @@
 <div class="alert alert-success">@TempData["Message"]</div>
 }
 
+@if (TempData["Error"] != null)
+{
+<div class="alert alert-danger">@TempData["Error"]</div>
+}
+
 <div>
     <h4>Listing</h4>
     <hr />
@@ -44,15 +49,15 @@
         <dd class="col-sm-10">
             @if (Model.Seller != null)
             {
-                <a href="/Profile/@Model.Seller.ProfileHandle">@Model.Seller.FullName</a>
-                @if (Model.Seller.UserType == PUPalit.Models.UserType.Student && Model.Seller.EmailConfirmed)
+            <a href="/Profile/@Model.Seller.ProfileHandle">@Model.Seller.FullName</a>
+            @if (Model.Seller.UserType == PUPalit.Models.UserType.Student && Model.Seller.EmailConfirmed)
                 {
-                    <span class="badge bg-success ms-1">Verified Student</span>
+            <span class="badge bg-success ms-1">Verified Student</span>
                 }
             }
             else
             {
-                <span class="text-muted">Unknown</span>
+            <span class="text-muted">Unknown</span>
             }
         </dd>
         <dt class="col-sm-2">
@@ -102,25 +107,35 @@
     @* the listing's photos *@
     @if (Model.Photos.Any())
     {
-        <div class="d-flex flex-wrap gap-2 mb-3">
-            @foreach (var photo in Model.Photos)
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        @foreach (var photo in Model.Photos)
             {
-                <img src="@photo.FilePath" alt="Photo of @Model.Title" class="img-thumbnail" style="max-height: 200px;" />
+        <img src="@photo.FilePath" alt="Photo of @Model.Title" class="img-thumbnail" style="max-height: 200px;" />
             }
-        </div>
+    </div>
     }
 </div>
 @if (userId != null && Model?.SellerId != userId)
 {
-    <form asp-controller="Wishlist" asp-action="Add" method="post" class="mb-3">
-        <input type="hidden" name="listingId" value="@Model?.Id" />
-        <button type="submit" class="btn btn-outline-danger btn-sm">&#9825; Save to wishlist</button>
-    </form>
+<form asp-controller="Wishlist" asp-action="Add" method="post" class="mb-3">
+    <input type="hidden" name="listingId" value="@Model?.Id" />
+    <button type="submit" class="btn btn-outline-danger btn-sm">&#9825; Save to wishlist</button>
+</form>
+}
+@if (userId != null && Model?.SellerId != null && Model.SellerId != userId && Model.Status == PUPalit.Models.ListingStatus.Available)
+{
+<form asp-controller="Reservations" asp-action="Create" method="post" class="mb-3">
+    <input type="hidden" name="listingId" value="@Model.Id" />
+    <div class="input-group" style="max-width: 500px;">
+        <input type="text" name="note" maxlength="200" class="form-control" placeholder="Note for the seller (optional)" />
+        <button type="submit" class="btn btn-primary">Reserve for pickup</button>
+    </div>
+</form>
 }
 <div>
     @if (isAdmin || (userId != null && Model?.SellerId == userId))
     {
-        <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> <text>|</text>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a>  <text>|</text>
     }
     <a asp-controller="Messages" asp-action="Index" asp-route-listingId="@Model?.Id">Messages</a> |
     <a asp-controller="Offers" asp-action="Index" asp-route-listingId="@Model?.Id">Offers</a> |

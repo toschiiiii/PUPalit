@@ -14,7 +14,7 @@ document.addEventListener('submit', function (event) {
         return;
     }
     form.dataset.submitted = 'true';
-    form.querySelectorAll('[type="submit"]').forEach(button => button.disabled = true);
+    setTimeout(() => form.querySelectorAll('[type="submit"]').forEach(button => button.disabled = true), 0);
 });
 
 // Turn the buttons back on when the user presses Back
