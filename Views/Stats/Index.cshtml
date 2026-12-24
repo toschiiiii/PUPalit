@@ -2,31 +2,65 @@
 
 @{
     ViewData["Title"] = "Statistics";
+    var total = Model.ActiveListings + Model.ItemsSold;
+    var soldRate = total == 0 ? 0 : (int)Math.Round(100.0 * Model.ItemsSold / total);
+    var maxCount = Model.TopCategories.Count == 0 ? 1 : Model.TopCategories.Max(c => c.Count);
 }
 
-<h1>Statistics</h1>
+<h1 class="mb-0">Statistics</h1>
+<p class="page-subtitle mb-4">Here's how PUPalit is doing today.</p>
 
-<dl class="row">
-    <dt class="col-sm-3">Total users</dt>
-    <dd class="col-sm-9">@Model.TotalUsers</dd>
-    <dt class="col-sm-3">Active listings</dt>
-    <dd class="col-sm-9">@Model.ActiveListings</dd>
-    <dt class="col-sm-3">Items sold</dt>
-    <dd class="col-sm-9">@Model.ItemsSold</dd>
-</dl>
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="bento-card bento-hero d-flex flex-column justify-content-between" style="min-height: 15rem;">
+            <div class="bento-label">Total users</div>
+            <div class="bento-number">@Model.TotalUsers</div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="row g-3 h-100">
+            <div class="col-sm-4">
+                <div class="bento-card d-flex flex-column justify-content-between" style="min-height: 15rem;">
+                    <div class="bento-label">Active listings</div>
+                    <div class="bento-number">@Model.ActiveListings</div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="bento-card d-flex flex-column justify-content-between" style="min-height: 15rem;">
+                    <div class="bento-label">Items sold</div>
+                    <div class="bento-number">@Model.ItemsSold</div>
+                </div>
+            </div>
+            <div class="col-sm-4">
+                <div class="bento-card d-flex flex-column justify-content-between" style="min-height: 15rem;">
+                    <div class="bento-label">Sold so far</div>
+                    <div class="bento-number">@soldRate<small>%</small></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<h4>Most active categories</h4>
-<hr />
-@if (Model.TopCategories.Count == 0)
-{
-<p>No listings yet.</p>
-}
-else
-{
-<ol>
-    @foreach (var item in Model.TopCategories)
-        {
-    <li>@item.Name (@item.Count)</li>
-        }
-</ol>
-}
+    <div class="col-12">
+        <div class="bento-card">
+            <h4 class="mb-3">Most active categories</h4>
+            @if (Model.TopCategories.Count == 0)
+            {
+                <p class="text-muted mb-0">No listings yet.</p>
+            }
+            else
+            {
+                foreach (var item in Model.TopCategories)
+                {
+                    var pct = (int)Math.Round(100.0 * item.Count / maxCount);
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between">
+                            <span>@item.Name</span>
+                            <span class="text-muted">@item.Count</span>
+                        </div>
+                        <div class="bento-bar mt-1"><span style="width: @(pct)%"></span></div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

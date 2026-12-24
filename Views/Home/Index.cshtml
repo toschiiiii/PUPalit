@@ -31,11 +31,11 @@
     @* Price range *@
     <div class="col-6 col-md-2">
         <input type="number" name="minPrice" value="@Model.MinPrice" min="0" step="0.01"
-               class="form-control" placeholder="Min ₱" />
+               class="form-control" placeholder="Min &#8369;" />
     </div>
     <div class="col-6 col-md-2">
         <input type="number" name="maxPrice" value="@Model.MaxPrice" min="0" step="0.01"
-               class="form-control" placeholder="Max ₱" />
+               class="form-control" placeholder="Max &#8369;" />
     </div>
     <div class="col-6 col-md-2">
         <input type="text" name="course" value="@Model.Course" class="form-control"
@@ -64,37 +64,37 @@
 }
 else
 {
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3">
         @foreach (var item in Model.Listings)
         {
             <div class="col">
-                <div class="card h-100">
-                    @* Card picture: the listing's first photo, or a grey "No photo" box *@
+                <div class="card listing-card h-100">
+                    @* Card picture: the listing's first photo, or a "No photo" box *@
                     @{
                         var firstPhoto = item.Photos.OrderBy(p => p.Id).FirstOrDefault();
                     }
                     @if (firstPhoto != null)
                     {
                         <img src="@firstPhoto.FilePath" alt="Photo of @item.Title"
-                             class="card-img-top" style="height: 180px; object-fit: cover;" />
+                             class="card-img-top" style="height: 130px; object-fit: cover;" />
                     }
                     else
                     {
-                        <div class="card-img-top bg-light text-muted d-flex align-items-center justify-content-center"
-                             style="height: 180px;">
+                        <div class="card-img-top text-muted small d-flex align-items-center justify-content-center"
+                             style="height: 130px; background-color: rgba(122, 0, 0, 0.06);">
                             No photo
                         </div>
                     }
-                    <div class="card-body">
-                        <h5 class="card-title">@item.Title</h5>
-                        <p class="card-text fw-bold">₱@item.Price.ToString("N2")</p>
-                        <p class="card-text small text-muted">@item.Category?.Name · @item.Condition</p>
+                    <div class="card-body p-3 pb-2">
+                        <h5 class="card-title fs-6 mb-1 text-truncate" title="@item.Title">@item.Title</h5>
+                        <p class="card-text fw-bold mb-1">&#8369;@item.Price.ToString("N2")</p>
+                        <p class="card-text small text-muted mb-2">@item.Category?.Name &middot; @item.Condition</p>
                         @if (!string.IsNullOrWhiteSpace(item.CourseSubject))
                         {
                             <span class="badge bg-secondary d-inline-block text-truncate mw-100" title="@item.CourseSubject">@item.CourseSubject</span>
                         }
                     </div>
-                    <div class="card-footer bg-white">
+                    <div class="card-footer p-2 px-3">
                         <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id"
                            class="btn btn-sm btn-outline-primary">View</a>
                     </div>
