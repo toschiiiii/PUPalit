@@ -77,6 +77,10 @@ namespace PUPalit.Controllers
             {
                 TempData["Error"] = "This item is no longer available.";
             }
+            else if (listing.ExpiresAt != null && listing.ExpiresAt <= DateTime.UtcNow)
+            {
+                TempData["Error"] = "This item is no longer available.";
+            }
             else if (await _context.Reservations.AnyAsync(r => r.ListingId == listingId
                 && r.BuyerId == userId
                 && r.Status == ReservationStatus.Pending))
@@ -126,7 +130,8 @@ namespace PUPalit.Controllers
             }
             else if (decision == "confirm")
             {
-                if (reservation.Listing.Status != ListingStatus.Available)
+                if (reservation.Listing.Status != ListingStatus.Available
+                || (reservation.Listing.ExpiresAt != null && reservation.Listing.ExpiresAt <= DateTime.UtcNow))
                 {
                     TempData["Error"] = "This item is no longer available.";
                 }
