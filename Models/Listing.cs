@@ -46,4 +46,10 @@ public class Listing
 
     [StringLength(50), Display(Name = "Course/Subject")]
     public string? CourseSubject { get; set; }
+
+    [Display(Name = "Active until")]
+    public DateTime? ExpiresAt { get; set; }
+
+    // How long a listing stays active: 3 days for perishable, 60 for the rest
+    public static int ActiveDays(ItemType type) => type == ItemType.Perishable ? 3 : 60;
 }

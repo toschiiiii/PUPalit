@@ -416,6 +416,9 @@ namespace PUPalit.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<int>("ItemType")
                         .HasColumnType("int");
 

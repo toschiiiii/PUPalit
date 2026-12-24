@@ -31,7 +31,16 @@ namespace PUPalit.Controllers
         // GET: Listings
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Listings.Include(l => l.Category).ToListAsync());
+            var now = DateTime.UtcNow;
+            var query = _context.Listings.Include(l => l.Category).AsQueryable();
+
+            // Buyers and sellers only see active listings here
+            if (!User.IsInRole("Admin"))
+            {
+                query = query.Where(l => l.ExpiresAt == null || l.ExpiresAt > now);
+            }
+
+            return View(await query.ToListAsync());
         }
 
         // GET: Listings/Mine
@@ -96,6 +105,7 @@ namespace PUPalit.Controllers
                 _context.Add(listing);
                 listing.PostedAt = DateTime.UtcNow;
                 listing.SellerId = User.FindFirstValue(ClaimTypes.NameIdentifier); // the logged-in user is the seller
+                listing.ExpiresAt = listing.PostedAt.AddDays(Listing.ActiveDays(listing.ItemType)); // 3 or 60 days
                 await SavePhotosAsync(listing, photos); //savs and adds the photo before the SaveChangesAsync so it can be saved in the database
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -146,7 +156,7 @@ namespace PUPalit.Controllers
             // Get the real owner and posted date from the database 
             var original = await _context.Listings
                 .Where(l => l.Id == id)
-                .Select(l => new { l.SellerId, l.PostedAt })
+                .Select(l => new { l.SellerId, l.PostedAt, l.ExpiresAt })
                 .FirstOrDefaultAsync();
             if (original == null)
             {
@@ -154,6 +164,7 @@ namespace PUPalit.Controllers
             }
             listing.SellerId = original.SellerId;
             listing.PostedAt = original.PostedAt;
+            listing.ExpiresAt = original.ExpiresAt;
 
             if (!CanManage(listing))
             {
@@ -263,6 +274,30 @@ namespace PUPalit.Controllers
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Edit), new { id = photo.ListingId });
+        }
+
+        // POST: Listings/Renew/5
+        // Starts a new active period: 3 or 60 days from now
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize]
+        public async Task<IActionResult> Renew(int id)
+        {
+            var listing = await _context.Listings.FindAsync(id);
+            if (listing == null)
+            {
+                return NotFound();
+            }
+
+            if (!CanManage(listing))
+            {
+                return Forbid(); // only the owner or an admin can renew
+            }
+
+            listing.ExpiresAt = DateTime.UtcNow.AddDays(Listing.ActiveDays(listing.ItemType));
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Mine));
         }
 
         // True if the logged-in user posted this listing, or is an admin
