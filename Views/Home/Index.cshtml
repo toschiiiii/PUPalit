@@ -1,66 +1,101 @@
 ﻿@model PUPalit.Models.HomeIndexViewModel
 @{
     ViewData["Title"] = "Home Page";
+
+    // How many filters are applied (sort and search text don't count)
+    var activeFilters = new object?[]
+    {
+        Model.CategoryId,
+        Model.Condition,
+        Model.MinPrice,
+        Model.MaxPrice,
+        string.IsNullOrWhiteSpace(Model.Course) ? null : Model.Course
+    }.Count(x => x != null);
 }
 
 <h1 class="mb-3">Browse listings</h1>
 
-<form asp-action="Index" method="get" class="row g-2 mb-4">
-    <div class="col-12 col-md-6">
-        <input type="search" name="q" value="@Model.Q" class="form-control"
-               placeholder="Search titles and descriptions" />
-    </div>
-    @* Category dropdown *@
-    <div class="col-6 col-md-3">
-        <select name="categoryId" class="form-select" asp-items="Model.Categories">
-            <option value="">All categories</option>
-        </select>
-    </div>
+<form id="browseForm" asp-action="Index" method="get" class="mb-3">
+    <div class="d-flex gap-2">
+        <div class="input-group">
+            <input type="search" name="q" value="@Model.Q" class="form-control"
+                   placeholder="Search titles and descriptions" aria-label="Search listings" />
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
 
-    @* Condition dropdown *@
-    <div class="col-6 col-md-3">
-        <select name="condition" class="form-select">
-            <option value="">Any condition</option>
-            @foreach (var c in Enum.GetValues<PUPalit.Models.ItemCondition>())
-            {
-                <option value="@c" selected="@(Model.Condition == c)">@c</option>
-            }
-        </select>
-    </div>
+        <div class="dropdown">
+            <button type="button" id="filterToggle" class="btn btn-secondary text-nowrap h-100"
+                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                Filters
+                @if (activeFilters > 0)
+                {
+                    <span class="badge bg-primary ms-1">@activeFilters</span>
+                }
+            </button>
 
-    @* Price range *@
-    <div class="col-6 col-md-2">
-        <input type="number" name="minPrice" value="@Model.MinPrice" min="0" step="0.01"
-               class="form-control" placeholder="Min &#8369;" />
-    </div>
-    <div class="col-6 col-md-2">
-        <input type="number" name="maxPrice" value="@Model.MaxPrice" min="0" step="0.01"
-               class="form-control" placeholder="Max &#8369;" />
-    </div>
-    <div class="col-6 col-md-2">
-        <input type="text" name="course" value="@Model.Course" class="form-control"
-               placeholder="Course/Subject" />
-    </div>
-    @* Sort dropdown (FR-SBM-4). Each value matches a case in the controller's switch. *@
-    <div class="col-6 col-md-3">
-        <select name="sort" class="form-select">
-            <option value="newest" selected="@(Model.Sort == "newest")">Newest first</option>
-            <option value="oldest" selected="@(Model.Sort == "oldest")">Oldest first</option>
-            <option value="price_asc" selected="@(Model.Sort == "price_asc")">Price: low to high</option>
-            <option value="price_desc" selected="@(Model.Sort == "price_desc")">Price: high to low</option>
-        </select>
-    </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Search</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+            <div class="dropdown-menu dropdown-menu-end filter-popup">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="categoryId" class="form-label small">Category</label>
+                        <select id="categoryId" name="categoryId" class="form-select" asp-items="Model.Categories">
+                            <option value="">All categories</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="condition" class="form-label small">Condition</label>
+                        <select id="condition" name="condition" class="form-select">
+                            <option value="">Any condition</option>
+                            @foreach (var c in Enum.GetValues<PUPalit.Models.ItemCondition>())
+                            {
+                                <option value="@c" selected="@(Model.Condition == c)">@c</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="minPrice" class="form-label small">Price (&#8369;)</label>
+                        <div class="input-group">
+                            <input type="number" id="minPrice" name="minPrice" value="@Model.MinPrice"
+                                   min="0" step="0.01" class="form-control" placeholder="Min" />
+                            <input type="number" name="maxPrice" value="@Model.MaxPrice"
+                                   min="0" step="0.01" class="form-control" placeholder="Max"
+                                   aria-label="Maximum price" />
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="course" class="form-label small">Course/Subject</label>
+                        <input type="text" id="course" name="course" value="@Model.Course" class="form-control" />
+                    </div>
+
+                    <div class="col-12">
+                        <a asp-action="Index" class="btn btn-outline-primary w-100">Clear all</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </form>
 
-<p class="text-muted">@Model.TotalCount listing(s) found</p>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <p class="text-muted mb-0">@Model.TotalCount listing(s) found</p>
+
+    @* Sort (FR-SBM-4): outside the form visually, still submitted with it *@
+    <select name="sort" form="browseForm" class="form-select w-auto"
+            aria-label="Sort listings" onchange="this.form.submit()">
+        <option value="newest" selected="@(Model.Sort == "newest")">Newest first</option>
+        <option value="oldest" selected="@(Model.Sort == "oldest")">Oldest first</option>
+        <option value="price_asc" selected="@(Model.Sort == "price_asc")">Price: low to high</option>
+        <option value="price_desc" selected="@(Model.Sort == "price_desc")">Price: high to low</option>
+    </select>
+</div>
 
 @if (!Model.Listings.Any())
 {
-    <div class="alert alert-info">No available listings yet.</div>
+    <div class="alert alert-info">
+        No listings match. <a asp-action="Index" class="alert-link">Show all listings</a>
+    </div>
 }
 else
 {
@@ -101,8 +136,8 @@ else
                 </div>
             </div>
         }
-
     </div>
+
     @if (Model.TotalPages > 1)
     {
         <nav class="mt-4">
@@ -116,4 +151,25 @@ else
             </ul>
         </nav>
     }
+}
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('browseForm');
+        const toggle = document.getElementById('filterToggle');
+
+        // Submit as soon as a filter changes
+        form.querySelectorAll('.filter-popup select, .filter-popup input').forEach(field => {
+            field.addEventListener('change', () => {
+                sessionStorage.setItem('keepFiltersOpen', '1');
+                form.requestSubmit();
+            });
+        });
+
+        // Reopen the popup after the reload
+        if (sessionStorage.getItem('keepFiltersOpen')) {
+            sessionStorage.removeItem('keepFiltersOpen');
+            bootstrap.Dropdown.getOrCreateInstance(toggle).show();
+        }
+    </script>
 }

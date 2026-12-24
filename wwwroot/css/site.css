@@ -2,32 +2,33 @@
 
 /* PUP theme: change the colors here and the whole site follows */
 :root {
-  --pup-maroon: #7a0000;
-  --pup-maroon-dark: #570000;
-  --pup-ink: #1b0b0b;
-  --pup-gold: #f2b705;
-  --pup-muted: #8d8683;
-  --pup-bg: #eceae7;
-  --pup-radius: 5px;
-  --pup-glass: rgba(255, 255, 255, 0.58);
-  --pup-glass-edge: rgba(255, 255, 255, 0.75);
-  --pup-shadow: 0 4px 14px rgba(27, 11, 11, 0.06);
+    --pup-maroon: #7a0000;
+    --pup-maroon-dark: #570000;
+    --pup-ink: #1b0b0b;
+    --pup-gold: #f2b705;
+    --pup-muted: #8d8683;
+    --pup-bg: #eceae7;
+    --pup-radius: 5px;
+    --pup-glass: rgba(255, 255, 255, 0.58);
+    --pup-glass-edge: rgba(255, 255, 255, 0.75);
+    --pup-shadow: 0 4px 14px rgba(27, 11, 11, 0.06);
+    --bs-primary: #7a0000;
+    --bs-primary-rgb: 122, 0, 0;
+    --bs-link-color: #7a0000;
+    --bs-link-color-rgb: 122, 0, 0;
+    --bs-link-hover-color: #570000;
+    --bs-link-hover-color-rgb: 87, 0, 0;
+    --bs-body-font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
+    --bs-body-color: #1b0b0b;
 
-  --bs-primary: #7a0000;
-  --bs-primary-rgb: 122, 0, 0;
-  --bs-link-color: #7a0000;
-  --bs-link-color-rgb: 122, 0, 0;
-  --bs-link-hover-color: #570000;
-  --bs-link-hover-color-rgb: 87, 0, 0;
-  --bs-body-font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
-  --bs-body-color: #1b0b0b;
+    --pup-radius: 12px;
 
-  --bs-border-radius: 5px;
-  --bs-border-radius-sm: 5px;
-  --bs-border-radius-lg: 5px;
-  --bs-border-radius-xl: 5px;
-  --bs-border-radius-xxl: 5px;
-  --bs-border-radius-pill: 5px;
+    --bs-border-radius: 12px;
+    --bs-border-radius-sm: 8px;
+    --bs-border-radius-lg: 16px;
+    --bs-border-radius-xl: 20px;
+    --bs-border-radius-xxl: 28px;
+    --bs-border-radius-pill: 50rem;
 }
 
 /* Radio buttons stay round */
@@ -506,4 +507,94 @@ main h4, main h5 {
 .btn-ghost:hover {
   background: rgba(255, 255, 255, 0.28);
   color: #fff;
+}
+
+/* Browse page filter popup */
+.filter-popup {
+    width: min(22rem, calc(100vw - 2rem));
+    padding: 1.25rem;
+    background-color: rgba(255, 255, 255, 0.95);
+}
+
+/* Rounded dropdown lists */
+@supports (appearance: base-select) {
+    .form-select,
+    .form-select::picker(select) {
+        appearance: base-select;
+    }
+        /* Bootstrap already draws an arrow, so hide the browser's */
+        .form-select::picker-icon {
+            display: none;
+        }
+
+        .form-select::picker(select) {
+            margin-top: 4px;
+            padding: 0.4rem;
+            border: 1px solid rgba(27, 11, 11, 0.12);
+            border-radius: var(--pup-radius);
+            background-color: #fff;
+            box-shadow: 0 8px 22px rgba(27, 11, 11, 0.14);
+        }
+
+        .form-select option {
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+        }
+
+            .form-select option::checkmark {
+                display: none;
+            }
+
+            .form-select option:hover,
+            .form-select option:focus {
+                background-color: rgba(122, 0, 0, 0.1);
+                color: var(--pup-maroon);
+            }
+
+            .form-select option:checked {
+                background-color: var(--pup-maroon);
+                color: #fff;
+            }
+}
+
+/* Leave room for Bootstrap's arrow */
+.form-select {
+    padding-right: 2.75rem;
+    white-space: nowrap;
+}
+
+/*ANIMATIONS*/
+/* Popup animations */
+@keyframes popup-in {
+    from {
+        opacity: 0;
+        translate: 0 -8px;
+        scale: 0.96;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+        scale: 1;
+    }
+}
+
+/* Filter popup and navbar dropdowns */
+.dropdown-menu.show {
+    animation: popup-in 0.18s ease-out;
+}
+
+/* Select lists (Category, Condition, Sort) */
+@supports (appearance: base-select) {
+    .form-select:open::picker(select) {
+        animation: popup-in 0.18s ease-out;
+    }
+}
+
+/* Respect users who turn off motion */
+@media (prefers-reduced-motion: reduce) {
+    .dropdown-menu.show,
+    .form-select:open::picker(select) {
+        animation: none;
+    }
 }
