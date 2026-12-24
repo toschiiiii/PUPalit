@@ -31,9 +31,6 @@
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Listings" asp-action="Index">Listings</a>
                         </li>
                         <li class="nav-item">
@@ -45,32 +42,34 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="SellerDirectory" asp-action="Index">Sellers</a>
                         </li>
-                        @if (User.IsInRole("Admin"))
-                        {
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
-                            <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" asp-controller="AdminUsers" asp-action="Index">Users</a></li>
-                                <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index">Categories</a></li>
-                                <li><a class="dropdown-item" asp-controller="MeetupLocations" asp-action="Index">Meetup Locations</a></li>
-                                <li><a class="dropdown-item" asp-controller="LagoonZones" asp-action="Index">Lagoon Zones</a></li>
-                                <li><a class="dropdown-item" asp-controller="Reports" asp-action="Index">Reports</a></li>
-                                <li><a class="dropdown-item" asp-controller="Stats" asp-action="Index">Statistics</a></li>
-                            </ul>
-                        </li>
-                        }
 
                         @if (SignInManager.IsSignedIn(User))
                         {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Reservations" asp-action="Mine">My Reservations</a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Reservations" asp-action="Mine">My Reservations</a>
+                            </li>
                         }
+
                         @if (User.IsInRole("Seller"))
                         {
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Reservations" asp-action="Index">Reservation Requests</a>
-                        </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Reservations" asp-action="Index">Reservation Requests</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admin</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="AdminUsers" asp-action="Index">Users</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index">Categories</a></li>
+                                    <li><a class="dropdown-item" asp-controller="MeetupLocations" asp-action="Index">Meetup Locations</a></li>
+                                    <li><a class="dropdown-item" asp-controller="LagoonZones" asp-action="Index">Lagoon Zones</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Reports" asp-action="Index">Reports</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Stats" asp-action="Index">Statistics</a></li>
+                                </ul>
+                            </li>
                         }
                     </ul>
                     <ul class="navbar-nav">
