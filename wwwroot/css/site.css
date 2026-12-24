@@ -1,11 +1,26 @@
+/* PUP theme: change the colors here and the whole site follows */
+:root {
+    --pup-maroon: #800000;
+    --pup-maroon-dark: #5c0000;
+    --pup-gold: #ffc72c;
+    --pup-gold-dark: #d4a017;
+    --pup-bg: #f4f1ee;
+    --bs-primary: #800000;
+    --bs-primary-rgb: 128, 0, 0;
+    --bs-link-color: #800000;
+    --bs-link-color-rgb: 128, 0, 0;
+    --bs-link-hover-color: #5c0000;
+    --bs-link-hover-color-rgb: 92, 0, 0;
+}
+
 html {
-  font-size: 14px;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
 /* Hide Edge's built-in password reveal so only the eye button shows */
@@ -15,12 +30,12 @@ input[type="password"]::-ms-clear {
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--pup-gold-dark);
 }
 
 html {
-  position: relative;
-  min-height: 100%;
+    position: relative;
+    min-height: 100%;
 }
 
 body {
@@ -28,14 +43,113 @@ body {
     display: flex;
     flex-direction: column;
     margin: 0;
+    background-color: var(--pup-bg);
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+    color: var(--bs-secondary-color);
+    text-align: end;
 }
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    text-align: start;
 }
-    
+
+/* Navbar */
+.pup-navbar {
+    background-color: var(--pup-maroon);
+    border-bottom: 4px solid var(--pup-gold);
+}
+
+    .pup-navbar .navbar-brand {
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .pup-navbar .brand-pup {
+        color: var(--pup-gold);
+    }
+
+    .pup-navbar .nav-link {
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+        .pup-navbar .nav-link:hover,
+        .pup-navbar .nav-link:focus {
+            color: var(--pup-gold);
+        }
+
+    .pup-navbar .btn-link.nav-link {
+        text-decoration: none;
+    }
+
+    .pup-navbar .navbar-toggler {
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+
+.dropdown-menu {
+    border-top: 3px solid var(--pup-gold);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: #f8e9e9;
+    color: var(--pup-maroon);
+}
+
+/* Headings, cards, tables */
+main h1, main h2, main h3, main h4 {
+    color: var(--pup-maroon);
+    font-weight: 700;
+}
+
+.card {
+    border: 1px solid #e4dedb;
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.table > thead th {
+    color: var(--pup-maroon);
+    border-bottom: 2px solid var(--pup-gold);
+}
+
+/* Buttons and forms */
+.btn-primary {
+    --bs-btn-bg: var(--pup-maroon);
+    --bs-btn-border-color: var(--pup-maroon);
+    --bs-btn-hover-bg: var(--pup-maroon-dark);
+    --bs-btn-hover-border-color: var(--pup-maroon-dark);
+    --bs-btn-active-bg: var(--pup-maroon-dark);
+    --bs-btn-active-border-color: var(--pup-maroon-dark);
+    --bs-btn-disabled-bg: var(--pup-maroon);
+    --bs-btn-disabled-border-color: var(--pup-maroon);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--pup-maroon);
+    --bs-btn-border-color: var(--pup-maroon);
+    --bs-btn-hover-bg: var(--pup-maroon);
+    --bs-btn-hover-border-color: var(--pup-maroon);
+    --bs-btn-active-bg: var(--pup-maroon);
+    --bs-btn-active-border-color: var(--pup-maroon);
+    --bs-btn-disabled-color: var(--pup-maroon);
+    --bs-btn-disabled-border-color: var(--pup-maroon);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--pup-maroon);
+}
+
+/* Footer */
+.site-footer {
+    background-color: var(--pup-maroon-dark);
+    color: rgba(255, 255, 255, 0.85);
+    border-top: 3px solid var(--pup-gold);
+}
+
+    .site-footer a {
+        color: var(--pup-gold);
+    }
