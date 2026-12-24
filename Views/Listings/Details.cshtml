@@ -115,30 +115,35 @@
     </div>
     }
 </div>
-@if (userId != null && Model?.SellerId != userId)
-{
-<form asp-controller="Wishlist" asp-action="Add" method="post" class="mb-3">
-    <input type="hidden" name="listingId" value="@Model?.Id" />
-    <button type="submit" class="btn btn-outline-danger btn-sm">&#9825; Save to wishlist</button>
-</form>
-}
+
 @if (userId != null && Model?.SellerId != null && Model.SellerId != userId && Model.Status == PUPalit.Models.ListingStatus.Available)
 {
-<form asp-controller="Reservations" asp-action="Create" method="post" class="mb-3">
-    <input type="hidden" name="listingId" value="@Model.Id" />
-    <div class="input-group" style="max-width: 500px;">
-        <input type="text" name="note" maxlength="200" class="form-control" placeholder="Note for the seller (optional)" />
-        <button type="submit" class="btn btn-primary">Reserve for pickup</button>
-    </div>
-</form>
+    <form asp-controller="Reservations" asp-action="Create" method="post" class="mb-3">
+        <input type="hidden" name="listingId" value="@Model.Id" />
+        <div class="input-group" style="max-width: 500px;">
+            <input type="text" name="note" maxlength="200" class="form-control" placeholder="Note for the seller (optional)" />
+            <button type="submit" class="btn btn-primary">Reserve for pickup</button>
+        </div>
+    </form>
 }
-<div>
+
+<div class="d-flex flex-wrap align-items-center gap-2">
+    @if (userId != null && Model?.SellerId != userId)
+    {
+        <form asp-controller="Wishlist" asp-action="Add" method="post" class="mb-0">
+            <input type="hidden" name="listingId" value="@Model?.Id" />
+            <button type="submit" class="btn btn-outline-danger">&#9825; Save to wishlist</button>
+        </form>
+    }
+    <a asp-controller="Messages" asp-action="Index" asp-route-listingId="@Model?.Id" class="btn btn-outline-primary">Messages</a>
+    <a asp-controller="Offers" asp-action="Index" asp-route-listingId="@Model?.Id" class="btn btn-outline-primary">Offers</a>
+</div>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mt-4">
     @if (isAdmin || (userId != null && Model?.SellerId == userId))
     {
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a>  <text>|</text>
+        <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-secondary">Edit</a>
     }
-    <a asp-controller="Messages" asp-action="Index" asp-route-listingId="@Model?.Id">Messages</a> |
-    <a asp-controller="Offers" asp-action="Index" asp-route-listingId="@Model?.Id">Offers</a> |
-    <a asp-controller="Reports" asp-action="Create" asp-route-listingId="@Model?.Id">Report</a> |
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    <a asp-controller="Reports" asp-action="Create" asp-route-listingId="@Model?.Id" class="btn btn-outline-danger">Report</a> 
 </div>

@@ -5,25 +5,26 @@
     var isAdmin = User.IsInRole("Admin");
 }
 
-    @{
-        ViewData["Title"] = ViewData["Heading"] ?? "Listings";
-    }
+@{
+    ViewData["Title"] = ViewData["Heading"] ?? "Listings";
+}
 
-    <h1>@ViewData["Title"]</h1>
+<h1>@ViewData["Title"]</h1>
 
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     @if (User.IsInRole("Seller") || isAdmin)
     {
-        <p>
-            <a asp-action="Create">Create New</a> |
-            <a asp-action="Mine">My listings</a>
-        </p>
+        <a asp-action="Create" class="btn btn-primary">Create New</a>
+        <a asp-action="Mine" class="btn btn-outline-primary">My Listings</a>
     }
+
     @if (userId != null)
     {
-        <p>
-        <a asp-controller="Wishlist" asp-action="Index">&#9825; My wishlist</a>
-        </p>
+        <a asp-action="Index" asp-controller="Wishlist" class="btn btn-outline-primary ms-auto">&#9825; My wishlist</a>
     }
+</div>
+
+<div class="table-responsive">
     <table class="table">
         <thead>
             <tr>
@@ -55,57 +56,61 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model) {
-            <tr>
-                <td>
-                    @item.Category?.Name
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Title)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Description)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Price)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Condition)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.ItemType)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Status)
-                    @if (item.ExpiresAt != null && item.ExpiresAt <= DateTime.UtcNow)
-                    {
-                        <span class="badge bg-warning text-dark">Archived</span>
-                    }
-                    else if (item.ExpiresAt != null)
-                    {
-                        <div class="small text-muted">until @item.ExpiresAt.Value.ToLocalTime().ToString("MMM d, yyyy")</div>
-                    }
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.PostedAt)
-                </td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a>
-                    @if (isAdmin || (userId != null && item.SellerId == userId))
-                    {
-                        <text> | </text>
-                        <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
-                        <text> | </text>
-                        <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @item.Category?.Name
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Title)
+                    </td>
+                    <td>
+                        <div class="text-truncate" style="max-width: 200px;" title="@item.Description">
+                            @Html.DisplayFor(modelItem => item.Description)
+                        </div>
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Price)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Condition)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.ItemType)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Status)
                         @if (item.ExpiresAt != null && item.ExpiresAt <= DateTime.UtcNow)
                         {
-                            <form asp-action="Renew" asp-route-id="@item.Id" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-success ms-2">Renew</button>
-                            </form>
+                            <span class="badge bg-warning text-dark">Archived</span>
                         }
-                    }
-                </td>
-            </tr>
-}
+                        else if (item.ExpiresAt != null)
+                        {
+                            <div class="small text-muted">until @item.ExpiresAt.Value.ToLocalTime().ToString("MMM d, yyyy")</div>
+                        }
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.PostedAt)
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1 justify-content-end">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
+                            @if (isAdmin || (userId != null && item.SellerId == userId))
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                @if (item.ExpiresAt != null && item.ExpiresAt <= DateTime.UtcNow)
+                                {
+                                    <form asp-action="Renew" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success ms-2">Renew</button>
+                                    </form>
+                                }
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
         </tbody>
     </table>
+</div>
