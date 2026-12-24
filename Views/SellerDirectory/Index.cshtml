@@ -4,28 +4,32 @@
 	ViewData["Title"] = "Sellers";
 }
 
-<h2>Sellers</h2>
+<h1>Seller Directory</h1>
 <hr />
 
 <form asp-action="Index" method="get" class="mb-3">
-	<div class="mb-2">
-		<div class="fw-semibold mb-2">Categories</div>
-		@foreach (var c in Model.Categories)
+	<div class="d-flex flex-wrap align-items-end gap-3">
+		<div class="flex-grow-1">
+			<div class="fw-semibold mb-2">Categories</div>
+			@foreach (var c in Model.Categories)
 			{
 				<div class="form-check form-check-inline">
 					<input type="checkbox" name="categoryIds" id="category-@c.Id" value="@c.Id" class="form-check-input" checked="@Model.CategoryIds.Contains(c.Id)" />
 					<label for="category-@c.Id" class="form-check-label">@c.Name</label>
 				</div>
 			}
+
+			<div class="form-check form-switch mt-2">
+				<input type="checkbox" name="sellingToday" id="sellingToday" value="true" class="form-check-input" role="switch" checked="@Model.SellingToday" />
+				<label for="sellingToday" class="form-check-label">Only show sellers selling today</label>
+			</div>
 		</div>
 
-	<div class="form-check form-switch mb-3">
-		<input type="checkbox" name="sellingToday" id="sellingToday" value="true" class="form-check-input" role="switch" checked="@Model.SellingToday" />
-		<label for="SellingToday" class="form-check-label">Only show sellers selling today</label>
+		<div class="d-flex gap-2 ms-auto">
+			<button type="submit" class="btn btn-primary">Filter</button>
+			<a asp-action="Index" class="btn btn-secondary">Clear</a>
+		</div>
 	</div>
-
-	<button type="submit" class="btn btn-primary">Filter</button>
-	<a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
 </form>
 
 @if (Model.Sellers.Count == 0)
