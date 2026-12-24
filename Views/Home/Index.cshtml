@@ -37,6 +37,10 @@
         <input type="number" name="maxPrice" value="@Model.MaxPrice" min="0" step="0.01"
                class="form-control" placeholder="Max ₱" />
     </div>
+    <div class="col-6 col-md-2">
+        <input type="text" name="course" value="@Model.Course" class="form-control"
+               placeholder="Course/Subject" />
+    </div>
     @* Sort dropdown (FR-SBM-4). Each value matches a case in the controller's switch. *@
     <div class="col-6 col-md-3">
         <select name="sort" class="form-select">
@@ -85,6 +89,10 @@ else
                         <h5 class="card-title">@item.Title</h5>
                         <p class="card-text fw-bold">₱@item.Price.ToString("N2")</p>
                         <p class="card-text small text-muted">@item.Category?.Name · @item.Condition</p>
+                        @if (!string.IsNullOrWhiteSpace(item.CourseSubject))
+                        {
+                            <span class="badge bg-secondary d-inline-block text-truncate mw-100" title="@item.CourseSubject">@item.CourseSubject</span>
+                        }
                     </div>
                     <div class="card-footer bg-white">
                         <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id"
@@ -102,7 +110,7 @@ else
                 @for (var p = 1; p <= Model.TotalPages; p++)
                 {
                     <li class="page-item @(p == Model.Page ? "active" : "")">
-                        <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-q="@Model.Q" asp-route-categoryId="@Model.CategoryId" asp-route-condition="@Model.Condition" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-sort="@Model.Sort">@p</a>
+                        <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-q="@Model.Q" asp-route-categoryId="@Model.CategoryId" asp-route-condition="@Model.Condition" asp-route-minPrice="@Model.MinPrice" asp-route-maxPrice="@Model.MaxPrice" asp-route-course="@Model.Course" asp-route-sort="@Model.Sort">@p</a>
                     </li>
                 }
             </ul>

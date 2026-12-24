@@ -88,7 +88,7 @@ namespace PUPalit.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Seller,Admin")]
-        public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,MeetupLocationId")] Listing listing, List<IFormFile>? photos)
+        public async Task<IActionResult> Create([Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,MeetupLocationId,CourseSubject")] Listing listing, List<IFormFile>? photos)
         {
             ValidatePhotos(photos); //checks the photos if they are valid
             if (ModelState.IsValid)
@@ -137,7 +137,7 @@ namespace PUPalit.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,MeetupLocationId")] Listing listing, List<IFormFile>? photos)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Title,Description,Price,Condition,ItemType,Status,CategoryId,MeetupLocationId,CourseSubject")] Listing listing, List<IFormFile>? photos)
         {
             if (id != listing.Id)
             {

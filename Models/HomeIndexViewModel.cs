@@ -13,6 +13,7 @@ public class HomeIndexViewModel
     public ItemCondition? Condition { get; set; }
     public decimal? MinPrice { get; set; }
     public decimal? MaxPrice { get; set; }
+    public string? Course { get; set; }
 
     // How to sort the results (FR-SBM-4) Priority S
     // The system shall allow sorting by newest/oldest or lowest/highest price. 
