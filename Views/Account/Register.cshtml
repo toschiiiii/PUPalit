@@ -81,9 +81,14 @@
                 <input asp-for="WantsToSell" class="form-check-input" />
                 <label asp-for="WantsToSell" class="form-check-label"></label>
             </div>
+
             <div class="form-check mb-3">
                 <input asp-for="AgreeToPrivacy" class="form-check-input" />
-                <label asp-for="AgreeToPrivacy" class="form-check-label"></label>
+                <label asp-for="AgreeToPrivacy" class="form-check-label">
+                    I agree to the
+                    <a asp-controller="Home" asp-action="Privacy" target="_blank">privacy notice</a>
+                    (Data Privacy Act of 2012)
+                </label>
                 <div><span asp-validation-for="AgreeToPrivacy" class="text-danger"></span></div>
             </div>
 

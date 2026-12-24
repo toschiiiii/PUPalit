@@ -18,6 +18,8 @@ namespace PUPalit
             var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("Missing DefaultConnection connection string.");
 
+            builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
+
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 4, 0))));
 
