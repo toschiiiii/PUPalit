@@ -58,6 +58,10 @@
                 <h4 class="mb-1 d-flex align-items-center gap-2">
                     <span>@Model.SellerProfile.ShopName</span>
                     <span class="badge bg-success" style="font-size: 0.7rem;">@Model.SellerProfile.SellerType</span>
+                    @if (Model.SellerProfile.IsSellingToday)
+                    {
+                        <span class="badge bg-warning" style="font-size: 0.7rem;">Selling Today</span>
+                    }
                 </h4>
                 @if (!string.IsNullOrEmpty(Model.SellerProfile.Description))
                 {
@@ -67,10 +71,34 @@
         </div>
         <p class="mb-0">Categories: @string.Join(", ", Model.SellerProfile.Categories.Select(c => c.Name))</p>
 
+        @if (Model.SellerProfile.Schedules.Any())
+        {
+            <div class="mt-2">
+                <ul class="mb-0">
+                    @foreach (var s in Model.SellerProfile.Schedules.OrderBy(o => o.SortOrder).ThenBy(st => st.StartTime))
+                    {
+                        <li>
+                            @s.Day : @s.StartTime.ToString("h:mm tt") - @s.EndTime.ToString("h:mm tt")
+                            @if (s.LagoonZone != null)
+                            {
+                                <span class="text-muted">(@s.LagoonZone.Name)</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+
 		@if (Model.IsOwner && Model.IsSeller)
 		{
-			<div class="mt-3">
+			<div class="mt-3 d-flex flex-wrap gap-2">
 				<a asp-controller="SellerProfile" asp-action="Edit" class="btn btn-primary">Edit Seller Profile</a>
+                <a asp-controller="SellerSchedule" asp-action="Index" class="btn btn-primary">Edit Schedule</a>
+                <form asp-controller="SellerSchedule" asp-action="ToggleSellingToday" method="post" class="d-inline">
+                    <button type="submit" class="btn @(Model.SellerProfile.IsSellingToday ? "btn-success" : "btn-outline-success")">
+                        @(Model.SellerProfile.IsSellingToday ? "Stop selling today" : "Mark as selling today") 
+                    </button>
+                </form>
 			</div>
 		}
     </div>

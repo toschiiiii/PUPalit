@@ -22,6 +22,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
     public DbSet<SellerProfile> SellerProfiles => Set<SellerProfile>();
 
+    public DbSet<SellerSchedule> SellerSchedules => Set<SellerSchedule>();
+
     public DbSet<Message> Messages => Set<Message>();
 
     public DbSet<Offer> Offers => Set<Offer>();
@@ -58,6 +60,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         modelBuilder.Entity<SellerProfile>()
             .HasMany(s => s.Categories)
             .WithMany();
+
+        modelBuilder.Entity<SellerSchedule>()
+            .HasOne(s => s.SellerProfile)
+            .WithMany(p => p.Schedules)
+            .HasForeignKey(s => s.SellerProfileId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<SellerSchedule>()
+            .HasOne(s => s.LagoonZone)
+            .WithMany()
+            .HasForeignKey(s => s.LagoonZoneId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         modelBuilder.Entity<Category>().HasData(
             new Category { Id = 1, Name = "Textbooks" },
