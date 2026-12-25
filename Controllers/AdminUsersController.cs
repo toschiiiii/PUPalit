@@ -62,7 +62,7 @@ namespace PUPalit.Controllers
             await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
             await _userManager.UpdateSecurityStampAsync(user);
 
-            TempData["Success"] = $"{user.FullName} was suspended.";
+            TempData["Error"] = $"{user.FullName} was suspended.";
             return RedirectToAction(nameof(Index));
         }
 

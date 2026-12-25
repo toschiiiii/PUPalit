@@ -4,13 +4,13 @@
     }
 
     <h2>Users</h2>
-    @if (TempData["Success"] != null)
+@if (TempData["Success"] != null)
 {
-    <div class="alert alert-success">@TempData["Success"]</div>
+    <div class="alert alert-success flash-toast" role="status">@TempData["Success"]</div>
 }
     @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger">@TempData["Error"]</div>
+    <div class="alert alert-danger flash-toast" role="alert">@TempData["Error"]</div>
 }
     <p><a asp-action="CreateStallOwner" class="btn btn-primary">Create stall owner account</a></p>
 
@@ -39,7 +39,11 @@
                         else
                         {
                     <form asp-action="Suspend" asp-route-id="@u.Id" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Suspend</button>
+                                <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-bs-toggle="modal" data-bs-target="#suspendModal"
+                                        data-user-id="@u.Id" data-user-name="@u.FullName">
+                                    Suspend
+                                </button>
                     </form>
                         }
                     }
@@ -48,3 +52,35 @@
         }
         </tbody>
     </table>
+
+<div class="modal fade" id="suspendModal" tabindex="-1" aria-labelledby="suspendTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="suspendTitle">Suspend account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to suspend <strong id="suspendUserName"></strong>?
+                They won't be able to log in until the account is unsuspended.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="Suspend" method="post">
+                    <input type="hidden" name="id" id="suspendUserId" />
+                    <button type="submit" class="btn btn-danger">Suspend</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('suspendModal').addEventListener('show.bs.modal', event => {
+            const button = event.relatedTarget;
+            document.getElementById('suspendUserId').value = button.dataset.userId;
+            document.getElementById('suspendUserName').textContent = button.dataset.userName;
+        });
+    </script>
+}
