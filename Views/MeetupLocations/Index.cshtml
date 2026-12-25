@@ -1,37 +1,173 @@
 @model IEnumerable<PUPalit.Models.MeetupLocation>
-
 @{
     ViewData["Title"] = "Meetup Locations";
 }
 
-<h1>Meetup Locations</h1>
+<div class="feed-heading mb-3">
+    <h1 class="h3 mb-0">Meetup Locations</h1>
+    <button type="button" class="btn btn-primary btn-sm"
+            data-bs-toggle="modal" data-bs-target="#meetupModal">
+        Add location
+    </button>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                <div class="d-flex gap-1 justify-content-end">
-                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Edit</a>
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
-                </div>
-            </td>
-        </tr>
+@if (!Model.Any())
+{
+    <p class="text-muted">No locations yet. Add the first one.</p>
 }
-    </tbody>
-</table>
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Name</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.Name</td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="modal" data-bs-target="#detailsMeetupModal"
+                                    data-id="@item.Id" data-name="@item.Name">
+                                Details
+                            </button>
+                            <button type="button" class="btn btn-sm btn-danger"
+                                    data-bs-toggle="modal" data-bs-target="#deleteMeetupModal"
+                                    data-id="@item.Id" data-name="@item.Name">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="modal fade" id="meetupModal" tabindex="-1" aria-labelledby="meetupHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h4 modal-title" id="meetupHeading">Add location</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Create" method="post" id="meetupForm">
+                    <input type="hidden" name="Id" id="meetupId" />
+                    <div class="mb-4">
+                        <label for="meetupName" class="form-label">Name</label>
+                        <input id="meetupName" name="Name" class="form-control" maxlength="100" required />
+                        <div id="meetupError" class="text-danger mt-1" role="alert"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" id="meetupSave">Add location</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteMeetupModal" tabindex="-1" aria-labelledby="deleteMeetupHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h5 modal-title" id="deleteMeetupHeading">Delete location?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-break">
+                <strong id="deleteMeetupName"></strong> will be permanently deleted.
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="Delete" method="post" class="m-0">
+                    <input type="hidden" name="id" id="deleteMeetupId" />
+                    <button type="submit" class="btn btn-danger">Delete location</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="detailsMeetupModal" tabindex="-1" aria-labelledby="detailsMeetupHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h4 modal-title" id="detailsMeetupHeading">Location details</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-break">
+                <small class="text-muted d-block">Name</small>
+                <span class="fw-semibold" id="detailsMeetupName"></span>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-primary" id="detailsEdit"
+                        data-bs-toggle="modal" data-bs-target="#meetupModal">
+                    Edit
+                </button>
+                <button type="button" class="btn btn-danger" id="detailsDelete"
+                        data-bs-toggle="modal" data-bs-target="#deleteMeetupModal">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const byId = id => document.getElementById(id);
+        const createUrl = '@Url.Action("Create")';
+        const editUrl = '@Url.Action("Edit")';
+        const form = byId('meetupForm');
+
+        byId('meetupModal').addEventListener('show.bs.modal', e => {
+            const { id, name } = e.relatedTarget.dataset;
+            const title = id ? 'Edit location' : 'Add location';
+
+            form.action = id ? `${editUrl}/${id}` : createUrl;
+            byId('meetupId').value = id || 0;
+            byId('meetupName').value = name || '';
+            byId('meetupError').textContent = '';
+            byId('meetupHeading').textContent = title;
+            byId('meetupSave').textContent = id ? 'Save changes' : title;
+        });
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const save = byId('meetupSave');
+            const error = byId('meetupError');
+            save.disabled = true;
+            error.textContent = '';
+
+            try {
+                const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+                if (!response.ok) throw new Error();
+
+                // The controller redirects only when the save succeeds
+                if (response.redirected) {
+                    location.href = response.url;
+                    return;
+                }
+
+                const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+                error.textContent =
+                    page.querySelector('[data-valmsg-for="Name"]')?.textContent.trim() || 'Could not save.';
+            } catch {
+                error.textContent = 'Something went wrong. Please try again.';
+            }
+            save.disabled = false;
+        });
+
+        byId('deleteMeetupModal').addEventListener('show.bs.modal', e => {
+            byId('deleteMeetupId').value = e.relatedTarget.dataset.id;
+            byId('deleteMeetupName').textContent = e.relatedTarget.dataset.name;
+        });
+
+            byId('detailsMeetupModal').addEventListener('show.bs.modal', e => {
+                const { id, name } = e.relatedTarget.dataset;
+                byId('detailsMeetupName').textContent = name;
+                Object.assign(byId('detailsEdit').dataset, { id, name });
+                Object.assign(byId('detailsDelete').dataset, { id, name });
+            });
+    </script>
+}
