@@ -1,0 +1,96 @@
+﻿@model PUPalit.Models.HomeIndexViewModel
+@{
+    var cardsOnly = !Model.Events.Any() && Model.Feed.All(x => x.Type == "For sale");
+    var rowStyle = cardsOnly ? "" : "flex-nowrap overflow-auto";
+}
+
+@foreach (var isSale in new[] { true, false })
+{
+    var items = Model.Feed.Where(x => (x.Type == "For sale") == isSale).ToList();
+
+    @* Events sit between listings and requests *@
+    if (!isSale && Model.Events.Any())
+    {
+        <h2 class="h5">
+            <a class="text-decoration-none text-body" asp-controller="Events" asp-action="Index">Happening on campus &rsaquo;</a>
+        </h2>
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3 flex-nowrap overflow-auto pb-2 mb-4">
+            @foreach (var e in Model.Events)
+            {
+                <div class="col">
+                    <a class="card listing-card h-100 text-decoration-none text-body"
+                       asp-controller="Events" asp-action="Details" asp-route-id="@e.Id">
+                        <div class="card-img-top text-muted small d-flex align-items-center justify-content-center"
+                             style="height: 130px; background-color: rgba(122, 0, 0, 0.06);">
+                            Campus event
+                        </div>
+                        <div class="card-body p-3">
+                            <h5 class="card-title fs-6 mb-1 text-truncate">@e.Title</h5>
+                            <p class="card-text fw-bold mb-1">@e.StartsAt.ToString("MMM d, h:mm tt")</p>
+                            <p class="card-text small text-muted text-truncate">@e.Location</p>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+
+    if (items.Any())
+    {
+        if (!cardsOnly)
+        {
+            <h2 class="h5">
+                <a class="text-decoration-none text-body"
+                   asp-controller="@(isSale ? "Home" : "LookingFor")" asp-action="Index"
+                   asp-route-tab="@(isSale ? "listings" : null)">
+                    @(isSale ? "Fresh listings" : "People are looking for") &rsaquo;
+                </a>
+            </h2>
+        }
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3 @rowStyle pb-2 mb-4">
+            @foreach (var item in items)
+            {
+                <div class="col">
+                    <a class="card listing-card h-100 text-decoration-none text-body"
+                       asp-controller="@(isSale ? "Listings" : "LookingFor")"
+                       asp-action="@(isSale ? "Details" : "Index")"
+                       asp-route-id="@(isSale ? item.Id : (int?)null)">
+                        @if (item.Photo != null)
+                        {
+                            <img src="@item.Photo" alt="@item.Title" class="card-img-top"
+                                 style="height: 130px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <div class="card-img-top text-muted small d-flex align-items-center justify-content-center"
+                                 style="height: 130px; background-color: rgba(122, 0, 0, 0.06);">
+                                @(isSale ? "No photo" : "Request")
+                            </div>
+                        }
+                        <div class="card-body p-3">
+                            <h5 class="card-title fs-6 mb-1 text-truncate">@item.Title</h5>
+                            @if (item.Amount != null)
+                            {
+                                <p class="card-text fw-bold mb-1">@(isSale ? "" : "Budget: ")₱@item.Amount.Value.ToString("N2")</p>
+                            }
+                            <p class="card-text small text-muted">@item.Date.ToLocalTime().ToString("MMM d")</p>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+}
+
+@if (!Model.Feed.Any() && !Model.Events.Any())
+{
+    <p class="text-center text-muted">Nothing here yet.</p>
+}
+
+@if (Model.HasMore && Model.Take < 120)
+{
+    <div class="text-center">
+        <a class="btn btn-outline-primary" asp-action="Index" asp-route-tab="@Model.Tab"
+           asp-route-take="@(Model.Take + 12)">Load more</a>
+    </div>
+}

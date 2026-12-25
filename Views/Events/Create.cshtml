@@ -1,43 +1,86 @@
 @model PUPalit.Models.CampusEvent
-
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Create event";
 }
 
-<h4>Create Campus Event</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
+<h1 class="h2 mb-4">Create a campus event</h1>
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-7">
+        <form asp-action="Create" class="card p-4">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
-                <input asp-for="Title" class="form-control" />
-                <span asp-validation-for="Title" class="text-danger"></span>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label fw-semibold">Event name</label>
+                <input asp-for="Title" class="form-control" placeholder="e.g. Org fair" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="StartsAt" class="form-label fw-semibold"></label>
+                    <input asp-for="StartsAt" class="form-control" />
+                    <span asp-validation-for="StartsAt" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Location" class="form-label fw-semibold"></label>
+                    <input asp-for="Location" class="form-control" placeholder="e.g. Lagoon" />
+                    <span asp-validation-for="Location" class="text-danger small"></span>
+                </div>
             </div>
-            <div class="form-group">
-                <label asp-for="Location" class="control-label"></label>
-                <input asp-for="Location" class="form-control" />
-                <span asp-validation-for="Location" class="text-danger"></span>
+
+            <div class="mb-4">
+                <label asp-for="Description" class="form-label fw-semibold"></label>
+                <textarea asp-for="Description" class="form-control" rows="5"
+                          placeholder="What's happening, and who can join?"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="StartsAt" class="control-label"></label>
-                <input asp-for="StartsAt" class="form-control" />
-                <span asp-validation-for="StartsAt" class="text-danger"></span>
-            </div>
-            <div class="form-group d-flex gap-2 mt-3">
-                <input type="submit" value="Create" class="btn btn-primary" />
+
+            <div class="d-flex justify-content-end gap-2">
                 <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Create event</button>
             </div>
         </form>
+    </div>
+
+    <div class="col-lg-5">
+        <p class="text-muted mb-2">Preview</p>
+        <div class="card">
+            <div class="event-date">
+                <span id="pvMonth">Month</span>
+                <strong id="pvDay">--</strong>
+                <span id="pvTime">Time</span>
+            </div>
+            <div class="card-body p-4">
+                <h2 class="h4 text-break" id="pvTitle">Event name</h2>
+                <p class="fw-semibold mb-2 text-break" id="pvLocation">Location</p>
+                <p class="description text-muted mb-0" id="pvDescription">Description</p>
+            </div>
+        </div>
     </div>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        const show = (id, text) => document.getElementById(id).textContent = text;
+
+        function preview() {
+            const value = id => document.getElementById(id).value.trim();
+            show('pvTitle', value('Title') || 'Event name');
+            show('pvLocation', value('Location') || 'Location');
+            show('pvDescription', value('Description') || 'Description');
+
+            const d = new Date(value('StartsAt'));
+            const ok = !isNaN(d);
+            show('pvMonth', ok ? d.toLocaleString('en-US', { month: 'long' }) : 'Month');
+            show('pvDay', ok ? d.getDate() : '--');
+            show('pvTime', ok ? d.toLocaleString('en-US', { hour: 'numeric', minute: '2-digit' }) : 'Time');
+        }
+
+        document.querySelector('form.card').addEventListener('input', preview);
+        preview();
+    </script>
 }

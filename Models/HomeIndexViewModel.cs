@@ -23,10 +23,18 @@ public class HomeIndexViewModel
     // The system shall display available listings on a home page with pagination.
     public int Page { get; set; } = 1;
     public int TotalPages { get; set; }
-    public int TotalCount {  get; set; }
+    public int TotalCount { get; set; }
 
     // The results and the category dropdown
-    public List<Listing> Listings { get; set; } = new(); 
+    public List<Listing> Listings { get; set; } = new();
     public SelectList? Categories { get; set; }
 
+
+    public string Tab { get; set; } = "all";
+    public int Take { get; set; } = 12;
+    public bool HasMore { get; set; }
+    public List<FeedItem> Feed { get; set; } = new();
+    public List<CampusEvent> Events { get; set; } = new();
 }
+
+public record FeedItem(string Type, int Id, string Title, decimal? Amount, DateTime Date, string? Photo);
