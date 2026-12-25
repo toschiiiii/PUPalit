@@ -38,7 +38,7 @@ public class SellerProfileController : Controller
         var ext = Path.GetExtension(photo.FileName).ToLowerInvariant();
         if (!AllowedExtensions.Contains(ext) || photo.Length > MaxPhotoFileSize)
         {
-            ModelState.AddModelError("key", $"Only JPG, PNG, or WEBP up to 2 MB.");
+            ModelState.AddModelError(key, "Only JPG, PNG, or WEBP up to 2 MB.");
         }
     }
 

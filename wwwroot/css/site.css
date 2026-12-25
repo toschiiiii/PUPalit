@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 /* PUP theme: change the colors here and the whole site follows */
 :root {
     --pup-maroon: #7a0000;
@@ -1014,4 +1012,245 @@ main h4, main h5 {
 
 .form-select option[hidden] {
     display: none;
+}
+
+.home-search {
+    max-width: 42rem;
+    margin-inline: auto;
+}
+
+/* Home feed tiles */
+.tile-media {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #dedad6;
+}
+
+.tile-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.tile:hover .tile-photo {
+    transform: scale(1.04);
+}
+
+.tile-badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 50rem;
+    background: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.tile-info {
+    margin-top: 0.6rem;
+    line-height: 1.4;
+    font-size: 0.93rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tile-photo {
+        transition: none;
+    }
+}
+
+/* Hide the scrollbar on the feed rows */
+.row.flex-nowrap {
+    scrollbar-width: none;
+}
+
+    .row.flex-nowrap::-webkit-scrollbar {
+        display: none;
+    }
+
+/* Event date block */
+.event-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+    color: #fff;
+    background: linear-gradient(160deg, #b02024, #7a0000 55%, #3a0000);
+}
+
+    .event-date strong {
+        font-size: 4.5rem;
+        font-weight: 300;
+        line-height: 1.1;
+    }
+
+/* Feed tabs */
+.feed-tabs {
+    gap: 0.5rem;
+}
+
+    .feed-tabs .nav-link {
+        border: 1px solid rgba(27, 11, 11, 0.12);
+        border-radius: 50rem;
+        padding: 0.35rem 1rem;
+        color: var(--pup-ink);
+        background: var(--pup-glass);
+    }
+
+        .feed-tabs .nav-link:hover {
+            color: var(--pup-maroon);
+            border-color: var(--pup-maroon);
+        }
+
+        .feed-tabs .nav-link.active {
+            color: #fff;
+            background: var(--pup-maroon);
+            border-color: var(--pup-maroon);
+        }
+
+/* Feed sections */
+.feed-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.875rem;
+}
+
+    .feed-heading a {
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+.feed-card {
+    padding: 0.5rem;
+}
+
+.feed-photo {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.feed-photo-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--pup-muted);
+    background: rgba(122, 0, 0, 0.06);
+}
+.feed-heading > div {
+    min-width: 0;
+}
+
+.feed-heading > a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* Bigger event cards: date block beside the details */
+.listing-card:has(.feed-event-date) {
+    flex-direction: row;
+}
+
+.feed-event-date {
+    justify-content: center;
+    flex: 0 0 7rem;
+    padding: 1.25rem 0.5rem;
+}
+
+.event-date.feed-event-date strong {
+    font-size: 3rem;
+}
+
+@media (min-width: 992px) {
+    .feed-cta {
+        margin-top: 4.05rem;
+    }
+
+    /* Move the navbar blur to its own layer so the dropdown can blur too */
+    .pup-navbar {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+        .pup-navbar::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            backdrop-filter: blur(16px) saturate(160%);
+        }
+
+    .events-admin-table .event-action-btn,
+    .listing-card .event-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: auto;
+        min-width: fit-content;
+        padding: 0.25rem 0.65rem;
+        line-height: 1.25;
+        overflow: visible;
+        white-space: nowrap;
+    }
+
+    .event-row-card,
+    .feed-event-card {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        min-height: 112px;
+    }
+
+        .event-row-card .min-w-0 {
+            min-width: 0;
+        }
+
+
+        .feed-event-card .feed-event-date,
+        .event-row-card .feed-event-date {
+            align-self: stretch;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+    .event-card-actions {
+        z-index: 2;
+    }
+
+    .events-table-wrap {
+        -webkit-overflow-scrolling: touch;
+    }
+
+        .event-card-actions .event-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: auto;
+            width: auto;
+            padding: 0.25rem 0.65rem;
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+}
+
+@media (max-width: 575.98px) {
+    .feed-heading {
+        align-items: center;
+    }
+
+    .events-admin-table th,
+    .events-admin-table td {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
 }

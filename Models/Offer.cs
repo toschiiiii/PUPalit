@@ -15,6 +15,9 @@ public class Offer
     [Required, StringLength(50)]
     public string BuyerName { get; set; } = string.Empty;
 
+    [StringLength(255)]
+    public string? BuyerId { get; set; }
+
     [Range(0.01, 100000)]
     public decimal Amount { get; set; }
 

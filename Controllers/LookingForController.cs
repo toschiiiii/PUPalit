@@ -93,7 +93,7 @@ namespace PUPalit.Controllers
             }
 
             var now = DateTime.UtcNow;
-            if (await _context.LookingForPosts.CountAsync(p => p.PosterName == post.PosterName
+            if (await _context.LookingForPosts.CountAsync(p => p.PosterId == post.PosterId
                 && p.Status == LookingForStatus.Open
                 && p.ExpiresAt >= now) >= 3)
             {
@@ -124,7 +124,7 @@ namespace PUPalit.Controllers
             }
 
             // Only the person who posted it (or an admin) can close it
-            if (post.PosterName != await CurrentNameAsync() && !User.IsInRole("Admin"))
+            if (!IsPoster(post) && !User.IsInRole("Admin"))
             {
                 return Forbid();
             }

@@ -618,6 +618,10 @@ namespace PUPalit.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(65,30)");
 
+                    b.Property<string>("BuyerId")
+                        .HasMaxLength(255)
+                        .HasColumnType("varchar(255)");
+
                     b.Property<string>("BuyerName")
                         .IsRequired()
                         .HasMaxLength(50)

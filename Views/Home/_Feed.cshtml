@@ -1,0 +1,134 @@
+﻿@model PUPalit.Models.HomeIndexViewModel
+@{
+    var listings = Model.Feed.Where(x => x.Type == "For sale").ToList();
+    var requests = Model.Feed.Where(x => x.Type == "Looking for").ToList();
+}
+
+<div class="row g-4">
+    <div class="@(Model.Tab == "events" ? "col-12" : "col-lg-9")">
+        @if (listings.Any())
+        {
+            <section class="mb-5">
+                <div class="feed-heading">
+                    <div>
+                        <h2 class="h4 mb-0">Listings</h2>
+                        <p class="text-muted mb-0">Check these out!</p>
+                    </div>
+                    <a asp-action="Index" asp-route-tab="listings">See all &rsaquo;</a>
+                </div>
+                <div class="row row-cols-2 row-cols-md-3 g-3">
+                    @foreach (var item in listings)
+                    {
+                        <div class="col">
+                            <a class="card listing-card feed-card h-100 text-decoration-none text-body"
+                               asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id">
+                                @if (item.Photo != null)
+                                {
+                                    <img src="@item.Photo" alt="Photo of @item.Title" class="feed-photo" />
+                                }
+                                else
+                                {
+                                    <div class="feed-photo feed-photo-empty">No photo</div>
+                                }
+                                <div class="card-body px-1 pt-2 pb-0">
+                                    <h3 class="card-title fs-6 mb-1 text-truncate" title="@item.Title">@item.Title</h3>
+                                    @if (item.Amount != null)
+                                    {
+                                        <p class="fw-bold mb-0">&#8369;@item.Amount.Value.ToString("N2")</p>
+                                    }
+                                    <p class="small text-muted mb-0">@item.Date.ToLocalTime().ToString("MMM d")</p>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (Model.Events.Any())
+        {
+            <section class="mb-5">
+                <div class="feed-heading">
+                    <div>
+                        <h2 class="h4 mb-0">Campus events</h2>
+                        <p class="text-muted mb-0">Don't miss what's happening.</p>
+                    </div>
+                    <a asp-controller="Events" asp-action="Index">See all &rsaquo;</a>
+                </div>
+                <div class="row row-cols-1 row-cols-md-2 g-3">
+                    @foreach (var e in Model.Events)
+                    {
+                        <div class="col">
+                            <a class="card listing-card event-row-card feed-event-card h-100 overflow-hidden d-flex flex-row align-items-stretch text-decoration-none text-body"
+                               asp-controller="Events" asp-action="Details" asp-route-id="@e.Id">
+                                <div class="event-date feed-event-date flex-shrink-0">
+                                    <span>@e.StartsAt.ToString("MMM")</span>
+                                    <strong>@e.StartsAt.Day</strong>
+                                </div>
+                                <div class="card-body p-3 d-flex flex-column justify-content-center min-w-0">
+                                    <h3 class="card-title h5 mb-1 text-truncate">@e.Title</h3>
+                                    <p class="fw-semibold mb-1">@e.StartsAt.ToString("dddd, h:mm tt")</p>
+                                    <p class="small text-muted mb-0 text-truncate">@e.Location</p>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (requests.Any())
+        {
+            <section class="mb-4">
+                <div class="feed-heading">
+                    <div>
+                        <h2 class="h4 mb-0">Looking for</h2>
+                        <p class="text-muted mb-0">Are you looking for this too?</p>
+                    </div>
+                    <a asp-controller="LookingFor" asp-action="Index">See all &rsaquo;</a>
+                </div>
+                <div class="row row-cols-1 row-cols-sm-2 g-3">
+                    @foreach (var item in requests)
+                    {
+                        <div class="col">
+                            <a class="card listing-card h-100 text-decoration-none text-body"
+                               asp-controller="LookingFor" asp-action="Index">
+                                <div class="card-body p-3">
+                                    <h3 class="card-title fs-6 mb-2">@item.Title</h3>
+                                    <p class="fw-bold mb-1">
+                                        @(item.Amount == null ? "Any price" : "Budget: \u20b1" + item.Amount.Value.ToString("N2"))
+                                    </p>
+                                    <p class="small text-muted mb-0">Posted @item.Date.ToLocalTime().ToString("MMM d")</p>
+                                </div>
+                            </a>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+
+        @if (!Model.Feed.Any() && !Model.Events.Any())
+        {
+            <p class="text-center text-muted">Nothing here yet.</p>
+        }
+
+        @if (Model.HasMore && Model.Take < 120)
+        {
+            <div class="text-center">
+                <a class="btn btn-outline-primary" asp-action="Index" asp-route-tab="@Model.Tab"
+                   asp-route-take="@(Model.Take + 12)">Load more</a>
+            </div>
+        }
+    </div>
+
+    @if (Model.Tab != "events")
+    {
+        <aside class="col-lg-3">
+            <div class="card p-4 feed-cta">
+                <h2 class="h5">Can't find what you're looking for?</h2>
+                <p class="text-muted small">Tell sellers what you need and let them reach out.</p>
+                <a class="btn btn-primary" asp-controller="LookingFor" asp-action="Index" asp-fragment="post-request">Post it!</a>
+            </div>
+        </aside>
+    }
+</div>

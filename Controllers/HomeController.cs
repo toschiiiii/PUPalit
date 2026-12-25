@@ -16,13 +16,18 @@ namespace PUPalit.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index(string? q, int? categoryId, ItemCondition? condition, decimal? minPrice, decimal? maxPrice, string? course, string? sort, int page = 1)
+        public async Task<IActionResult> Index(string? q, int? categoryId, ItemCondition? condition, decimal? minPrice, decimal? maxPrice, string? course, string? sort, int page = 1, string? tab = null, int take = 12)
         {
+            // Old search links have a query string but no tab, so they go to Listings
+            tab ??= Request.Query.Count > 0 ? "listings" : "all";
+            if (tab != "listings")
+                return View(await BuildFeedAsync(tab, Math.Clamp(take, 12, 120)));
+
             // Start a query, show available listing only and the category that they choose
             var query = _context.Listings
                 .Include(l => l.Category) // for each listing (l), keep it if its status is Available
                 .Include(l => l.Photos) // also load each listing's photos, for the card picture
-                .Where(l => l.Status == ListingStatus.Available); // .where keeps only those listings 
+                .Where(l => l.Status == ListingStatus.Available); // .where keeps only those listings
 
             // Hide archived listings
             var now = DateTime.UtcNow;
@@ -61,7 +66,6 @@ namespace PUPalit.Controllers
                 _ => query.OrderByDescending(l => l.PostedAt).ThenByDescending(l => l.Id),
             };
 
-
             // Count all matches, then divide that in even pages
             var totalCount = await query.CountAsync();
             var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)PageSize));
@@ -73,11 +77,12 @@ namespace PUPalit.Controllers
             var listings = await query
                 .Skip((page - 1) * PageSize)
                 .Take(PageSize)
-                .ToListAsync(); 
+                .ToListAsync();
 
             //Put the result in ViewModel box and send it to the page
             var model = new HomeIndexViewModel
             {
+                Tab = "listings",
                 Q = q,
                 CategoryId = categoryId,
                 Condition = condition,
@@ -97,7 +102,42 @@ namespace PUPalit.Controllers
             return View(model);
         }
 
+        private async Task<HomeIndexViewModel> BuildFeedAsync(string tab, int take)
+        {
+            var now = DateTime.UtcNow;
+            var model = new HomeIndexViewModel { Tab = tab, Take = take };
+            var items = new List<FeedItem>();
 
+            if (tab == "all")
+            {
+                var listings = await _context.Listings.Include(l => l.Photos)
+                    .Where(l => l.Status == ListingStatus.Available && (l.ExpiresAt == null || l.ExpiresAt > now))
+                    .OrderByDescending(l => l.PostedAt).Take(3).ToListAsync();
+                items.AddRange(listings.Select(l => new FeedItem("For sale", l.Id, l.Title, l.Price,
+                    l.PostedAt, l.Photos.OrderBy(p => p.Id).FirstOrDefault()?.FilePath)));
+            }
+
+            if (tab is "all" or "looking")
+            {
+                var posts = await _context.LookingForPosts
+                    .Where(p => p.Status == LookingForStatus.Open && p.ExpiresAt > now)
+                    .OrderByDescending(p => p.CreatedAt).Take(tab == "all" ? 2 : take + 1).ToListAsync();
+                items.AddRange(posts.Select(p => new FeedItem("Looking for", p.Id, p.Title, p.Budget, p.CreatedAt, null)));
+            }
+
+            if (tab is "all" or "events")
+            {
+                model.Events = await _context.CampusEvents
+                    .Where(e => e.StartsAt >= DateTime.Today)
+                    .OrderBy(e => e.StartsAt).Take(tab == "all" ? 2 : 50).ToListAsync();
+            }
+
+            // The All tab is a short preview, so only Looking For has "Load more"
+            model.HasMore = tab == "looking" && items.Count > take;
+            var sorted = items.OrderByDescending(i => i.Date);
+            model.Feed = tab == "all" ? sorted.ToList() : sorted.Take(take).ToList();
+            return model;
+        }
 
         public IActionResult Privacy()
         {
