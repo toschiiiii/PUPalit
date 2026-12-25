@@ -34,12 +34,6 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Listings" asp-action="Index">Listings</a>
                         </li>
-                        @if (User.IsInRole("Admin"))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link" asp-area="" asp-controller="Events" asp-action="Index">Events</a>
-                                </li>
-                            }
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="SellerDirectory" asp-action="Index">Sellers</a>
                         </li>
@@ -67,6 +61,7 @@
                                     <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index">Categories</a></li>
                                     <li><a class="dropdown-item" asp-controller="MeetupLocations" asp-action="Index">Meetup Locations</a></li>
                                     <li><a class="dropdown-item" asp-controller="LagoonZones" asp-action="Index">Lagoon Zones</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Events" asp-action="Index">Events</a></li>
                                     <li><a class="dropdown-item" asp-controller="Reports" asp-action="Index">Reports</a></li>
                                     <li><a class="dropdown-item" asp-controller="Stats" asp-action="Index">Statistics</a></li>
                                 </ul>

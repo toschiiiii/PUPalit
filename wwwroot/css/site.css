@@ -1115,11 +1115,11 @@ main h4, main h5 {
 /* Feed sections */
 .feed-heading {
     display: flex;
-    justify-content: space-between;
     align-items: flex-end;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-    height: 3.3rem;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.875rem;
 }
 
     .feed-heading a {
@@ -1144,6 +1144,14 @@ main h4, main h5 {
     justify-content: center;
     color: var(--pup-muted);
     background: rgba(122, 0, 0, 0.06);
+}
+.feed-heading > div {
+    min-width: 0;
+}
+
+.feed-heading > a {
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 /* Bigger event cards: date block beside the details */
@@ -1181,3 +1189,68 @@ main h4, main h5 {
             -webkit-backdrop-filter: blur(16px) saturate(160%);
             backdrop-filter: blur(16px) saturate(160%);
         }
+
+    .events-admin-table .event-action-btn,
+    .listing-card .event-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: auto;
+        min-width: fit-content;
+        padding: 0.25rem 0.65rem;
+        line-height: 1.25;
+        overflow: visible;
+        white-space: nowrap;
+    }
+
+    .event-row-card,
+    .feed-event-card {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        min-height: 112px;
+    }
+
+        .event-row-card .min-w-0 {
+            min-width: 0;
+        }
+
+
+        .feed-event-card .feed-event-date,
+        .event-row-card .feed-event-date {
+            align-self: stretch;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+    .event-card-actions {
+        z-index: 2;
+    }
+
+    .events-table-wrap {
+        -webkit-overflow-scrolling: touch;
+    }
+
+        .event-card-actions .event-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: auto;
+            width: auto;
+            padding: 0.25rem 0.65rem;
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+}
+
+@media (max-width: 575.98px) {
+    .feed-heading {
+        align-items: center;
+    }
+
+    .events-admin-table th,
+    .events-admin-table td {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+}
