@@ -11,6 +11,7 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" type="image/png" href="~/images/pupalit-logo.svg" />
     <link rel="stylesheet" href="~/PUPalit.styles.css" asp-append-version="true" />
 </head>
 <body>
@@ -18,7 +19,7 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark pup-navbar mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
-                    @* LOGO: when the logo is ready, put the img line here (see the note from Claude) *@
+                    <img src="~/images/pupalit-logo.svg" alt="PUPalit logo" height="36" class="me-2" asp-append-version="true" />
                     <span><span class="brand-pup">PUP</span>alit</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
