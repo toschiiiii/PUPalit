@@ -804,3 +804,46 @@ main h4, main h5 {
     border-radius: var(--pup-radius);
     background-color: rgba(122, 0, 0, 0.05);
 }
+
+/* Report popup */
+#reportModal .modal-content {
+    border: 0;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+#reportModal .modal-header,
+#reportModal .modal-body {
+    padding: 1.25rem 1.5rem;
+}
+
+#reportBody form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+}
+
+#reportBody .form-group {
+    margin: 0;
+}
+
+#reportBody textarea {
+    min-height: 7rem;
+    resize: vertical;
+}
+
+#reportBody .form-group:last-child {
+    display: flex;
+    justify-content: flex-end;
+}
+
+#reportBody form > .btn {
+    align-self: flex-end;
+}
+
+/* No line under the popup title */
+#reportModal .modal-header {
+    border-bottom: 0;
+    padding-bottom: 0;
+}

@@ -123,7 +123,7 @@
                         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-secondary w-100 mt-2">Edit listing</a>
                     }
                     <div class="text-center mt-3">
-                        <a asp-controller="Reports" asp-action="Create" asp-route-listingId="@Model.Id"
+                        <a id="reportLink" asp-controller="Reports" asp-action="Create" asp-route-listingId="@Model.Id"
                            class="link-secondary small">Report this listing</a>
                     </div>
                 </div>
@@ -181,5 +181,6 @@
                 document.getElementById('mainPhoto').src = thumb.dataset.src;
             });
         });
+
     </script>
 }

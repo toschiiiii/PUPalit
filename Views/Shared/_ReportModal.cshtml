@@ -1,0 +1,38 @@
+﻿<div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="reportTitle">Report</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="reportBody"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('click', async event => {
+        const link = event.target.closest('a[href*="/Reports/Create" i]');
+        if (!link || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+
+        try {
+            const response = await fetch(link.href);
+            if (!response.ok || response.redirected) throw new Error();
+
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const form = page.querySelector('main form');
+            if (!form) throw new Error();
+
+            if (!form.getAttribute('action')) form.setAttribute('action', response.url);
+            form.querySelector('textarea')?.setAttribute('required', '');
+
+            document.getElementById('reportTitle').textContent =
+                page.querySelector('main h1')?.textContent.trim() || 'Report';
+            document.getElementById('reportBody').replaceChildren(form);
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('reportModal')).show();
+        } catch {
+            location.href = link.href; 
+        }
+    });
+</script>
