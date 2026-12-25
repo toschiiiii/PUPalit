@@ -7,6 +7,7 @@
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerfileContext>.</DockerfileContext>
     <UserSecretsId>4370c8a6-8c08-4841-bc65-319f010deb55</UserSecretsId>
+	<DefaultItemExcludes>$(DefaultItemExcludes);PUPalit.Tests\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
