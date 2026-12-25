@@ -21,9 +21,10 @@
 {
     <div class="alert alert-success flash-toast" role="status">@TempData["Message"]</div>
 }
+
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger">@TempData["Error"]</div>
+    <div class="alert alert-danger flash-toast" role="alert">@TempData["Error"]</div>
 }
 
 <a asp-action="Index" class="d-inline-block mb-2 text-decoration-none">&larr; Back to listings</a>
