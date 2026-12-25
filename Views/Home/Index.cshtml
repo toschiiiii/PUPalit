@@ -82,6 +82,17 @@
                 
         </form>
 
+
+<ul class="nav feed-tabs mb-4">
+    @foreach (var (key, label) in new[] { ("all", "All"), ("listings", "Listings"), ("looking", "Looking For"), ("events", "Events") })
+    {
+        <li class="nav-item">
+            <a class="nav-link @(Model.Tab == key ? "active" : "")" aria-current="@(Model.Tab == key ? "page" : null)"
+               asp-action="Index" asp-route-tab="@key">@label</a>
+        </li>
+    }
+</ul>
+
 @if (Model.Tab != "listings")
 {
     <partial name="_Feed" model="Model" />

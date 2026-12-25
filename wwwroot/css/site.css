@@ -1087,3 +1087,97 @@ main h4, main h5 {
         font-weight: 300;
         line-height: 1.1;
     }
+
+/* Feed tabs */
+.feed-tabs {
+    gap: 0.5rem;
+}
+
+    .feed-tabs .nav-link {
+        border: 1px solid rgba(27, 11, 11, 0.12);
+        border-radius: 50rem;
+        padding: 0.35rem 1rem;
+        color: var(--pup-ink);
+        background: var(--pup-glass);
+    }
+
+        .feed-tabs .nav-link:hover {
+            color: var(--pup-maroon);
+            border-color: var(--pup-maroon);
+        }
+
+        .feed-tabs .nav-link.active {
+            color: #fff;
+            background: var(--pup-maroon);
+            border-color: var(--pup-maroon);
+        }
+
+/* Feed sections */
+.feed-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    height: 3.3rem;
+}
+
+    .feed-heading a {
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+.feed-card {
+    padding: 0.5rem;
+}
+
+.feed-photo {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.feed-photo-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--pup-muted);
+    background: rgba(122, 0, 0, 0.06);
+}
+
+/* Bigger event cards: date block beside the details */
+.listing-card:has(.feed-event-date) {
+    flex-direction: row;
+}
+
+.feed-event-date {
+    justify-content: center;
+    flex: 0 0 7rem;
+    padding: 1.25rem 0.5rem;
+}
+
+.event-date.feed-event-date strong {
+    font-size: 3rem;
+}
+
+@media (min-width: 992px) {
+    .feed-cta {
+        margin-top: 4.05rem;
+    }
+
+    /* Move the navbar blur to its own layer so the dropdown can blur too */
+    .pup-navbar {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+        .pup-navbar::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            backdrop-filter: blur(16px) saturate(160%);
+        }

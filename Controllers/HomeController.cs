@@ -112,7 +112,7 @@ namespace PUPalit.Controllers
             {
                 var listings = await _context.Listings.Include(l => l.Photos)
                     .Where(l => l.Status == ListingStatus.Available && (l.ExpiresAt == null || l.ExpiresAt > now))
-                    .OrderByDescending(l => l.PostedAt).Take(take + 1).ToListAsync();
+                    .OrderByDescending(l => l.PostedAt).Take(3).ToListAsync();
                 items.AddRange(listings.Select(l => new FeedItem("For sale", l.Id, l.Title, l.Price,
                     l.PostedAt, l.Photos.OrderBy(p => p.Id).FirstOrDefault()?.FilePath)));
             }
@@ -121,7 +121,7 @@ namespace PUPalit.Controllers
             {
                 var posts = await _context.LookingForPosts
                     .Where(p => p.Status == LookingForStatus.Open && p.ExpiresAt > now)
-                    .OrderByDescending(p => p.CreatedAt).Take(take + 1).ToListAsync();
+                    .OrderByDescending(p => p.CreatedAt).Take(tab == "all" ? 2 : take + 1).ToListAsync();
                 items.AddRange(posts.Select(p => new FeedItem("Looking for", p.Id, p.Title, p.Budget, p.CreatedAt, null)));
             }
 
@@ -129,11 +129,13 @@ namespace PUPalit.Controllers
             {
                 model.Events = await _context.CampusEvents
                     .Where(e => e.StartsAt >= DateTime.Today)
-                    .OrderBy(e => e.StartsAt).Take(tab == "all" ? 3 : 50).ToListAsync();
+                    .OrderBy(e => e.StartsAt).Take(tab == "all" ? 2 : 50).ToListAsync();
             }
 
-            model.HasMore = items.Count > take;
-            model.Feed = items.OrderByDescending(i => i.Date).Take(take).ToList();
+            // The All tab is a short preview, so only Looking For has "Load more"
+            model.HasMore = tab == "looking" && items.Count > take;
+            var sorted = items.OrderByDescending(i => i.Date);
+            model.Feed = tab == "all" ? sorted.ToList() : sorted.Take(take).ToList();
             return model;
         }
 
