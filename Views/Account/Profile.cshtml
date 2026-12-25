@@ -11,7 +11,7 @@
             <div class="alert alert-success">@TempData["Success"]</div>
         }
         <form asp-action="Profile" method="post" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="All" class="text-danger"></div>
 
             @if (!string.IsNullOrEmpty(Model.PhotoPath))
             {
@@ -19,38 +19,53 @@
             }
 
             <div class="mb-3">
-            <div class="mb-3">
                 <label asp-for="Photo" class="form-label"></label>
                 <input asp-for="Photo" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
                 <span asp-validation-for="Photo" class="text-danger"></span>
             </div>
 
-            <div class="row">
-                <div class="col-md-12 mb-3">
-                    <label asp-for="ProfileHandle" class="form-label"></label>
-					<input asp-for="ProfileHandle" class="form-control bg-light" readonly />
-                </div>
+            <div class="mb-3">
+                <label asp-for="ProfileHandle" class="form-label"></label>
+                <input asp-for="ProfileHandle" class="form-control bg-light" readonly />
             </div>
 
             <div class="row">
                 <div class="col-md-6 mb-3">
                     <label asp-for="FirstName" class="form-label"></label>
-                    <input asp-for="FirstName" class="form-control" /><span asp-validation-for="FirstName" class="text-danger"></span>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
                 </div>
                 <div class="col-md-6 mb-3">
                     <label asp-for="LastName" class="form-label"></label>
-                    <input asp-for="LastName" class="form-control" /><span asp-validation-for="LastName" class="text-danger"></span>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
                 </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="College" class="form-label"></label>
+                <select asp-for="College" class="form-select">
+                    <option value="">Select your college</option>
+                    @foreach (var college in ProgramOption.Colleges)
+                    {
+                        <option value="@college">@college</option>
+                    }
+                </select>
+                <span asp-validation-for="College" class="text-danger"></span>
             </div>
 
             <div class="row">
                 <div class="col-8 mb-3">
                     <label asp-for="Course" class="form-label"></label>
-                    <input asp-for="Course" class="form-control" />
+                    <select asp-for="Course" class="form-select">
+                        <option value="">Select your program</option>
+                    </select>
+                    <span asp-validation-for="Course" class="text-danger"></span>
                 </div>
                 <div class="col-4 mb-3">
                     <label asp-for="YearLevel" class="form-label"></label>
-                    <input asp-for="YearLevel" type="number" min="1" max="6" class="form-control" />
+                    <input asp-for="YearLevel" type="number" min="1" max="5" class="form-control" />
+                    <span asp-validation-for="YearLevel" class="text-danger"></span>
                 </div>
             </div>
 
@@ -66,4 +81,19 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        const programsByCollege = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ProgramOption.ProgramsByCollege));
+        const collegeSelect = document.getElementById('College');
+        const programSelect = document.getElementById('Course');
+
+        function fillPrograms(selected) {
+            programSelect.innerHTML = '<option value="">Select your program</option>';
+            (programsByCollege[collegeSelect.value] || []).forEach(function(p) {
+                programSelect.add(new Option(p, p, false, p === selected));
+            });
+        }
+
+        collegeSelect.addEventListener('change', function() { fillPrograms(''); });
+        fillPrograms(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Course)));
+    </script>
 }

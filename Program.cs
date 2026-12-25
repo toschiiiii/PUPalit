@@ -88,6 +88,8 @@ namespace PUPalit
             {
                 app.UseExceptionHandler("/Home/Error");
             }
+
+            app.UseStaticFiles();
             app.UseRouting();
 
             app.UseRateLimiter();

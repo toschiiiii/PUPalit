@@ -254,6 +254,7 @@ namespace PUPalit.Controllers
 
             user.FirstName = model.FirstName.Trim();
             user.LastName = model.LastName.Trim();
+            user.College = model.College;
             user.Course = model.Course?.Trim();
             user.YearLevel = model.YearLevel;
             user.ContactPreference = model.ContactPreference;

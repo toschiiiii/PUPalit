@@ -26,6 +26,8 @@ namespace PUPalit.Controllers
             var items = await _context.Reservations
                 .Where(r => r.BuyerId == userId)
                 .Include(r => r.Listing).ThenInclude(l => l!.MeetupLocation)
+                .Include(r => r.Listing).ThenInclude(l => l!.Category)
+                .Include(r => r.Listing).ThenInclude(l => l!.Photos)
                 .OrderByDescending(r => r.RequestedAt)
                 .ToListAsync();
 
