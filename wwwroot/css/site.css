@@ -36,6 +36,10 @@
   border-radius: 50%;
 }
 
+.form-check-input {
+    border-color: rgba(27, 11, 11, 0.35);
+}
+
 html {
   font-size: 15px;
   position: relative;
