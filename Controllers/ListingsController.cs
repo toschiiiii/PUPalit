@@ -93,10 +93,7 @@ namespace PUPalit.Controllers
                 // Buyers only get their own offers; the seller and admins get all
                 if (!User.IsInRole("Admin") && listing.SellerId != userId)
                 {
-                    var name = await _context.Users.Where(u => u.Id == userId)
-                        .Select(u => u.FullName).FirstOrDefaultAsync() ?? "";
-                    if (name.Length > 50) name = name[..50];
-                    query = query.Where(o => o.BuyerName == name);
+                    query = query.Where(o => o.BuyerId == userId);
                 }
 
                 offers = await query.OrderByDescending(o => o.CreatedAt).ToListAsync();
