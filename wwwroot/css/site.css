@@ -602,3 +602,205 @@ main h4, main h5 {
         animation: none;
     }
 }
+
+
+/* Floating success message */
+.flash-toast {
+    position: fixed;
+    top: 6rem;
+    left: 0;
+    right: 0;
+    width: fit-content;
+    max-width: calc(100vw - 2rem);
+    margin: 0 auto;
+    z-index: 1080;
+    box-shadow: 0 8px 22px rgba(27, 11, 11, 0.14);
+    pointer-events: none;
+    animation: toast-in 0.35s ease-out both, toast-out 0.4s ease-in 2.35s forwards;
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        translate: 0 -12px;
+    }
+
+    to {
+        opacity: 1;
+        translate: 0 0;
+    }
+}
+
+@keyframes toast-out {
+    to {
+        opacity: 0;
+        translate: 0 -12px;
+        visibility: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .flash-toast {
+        animation: toast-out 0s 2s forwards;
+    }
+}
+
+/* Listing details page */
+.gallery-main, .gallery-empty {
+    width: 100%;
+    border-radius: var(--pup-radius);
+    background-color: rgba(122, 0, 0, 0.06);
+}
+
+.gallery-main {
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+}
+
+.gallery-empty {
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.thumb {
+    flex: 0 0 5rem;
+    height: 4rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--pup-radius);
+    overflow: hidden;
+}
+
+    .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+.pill {
+    padding: 0.25rem 0.75rem;
+    border-radius: 50rem;
+    background: var(--pup-glass);
+    border: 1px solid rgba(27, 11, 11, 0.12);
+    font-size: 0.85rem;
+}
+
+.meta-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 1rem;
+}
+
+    .meta-strip small {
+        display: block;
+        color: var(--pup-muted);
+    }
+
+.description {
+    max-width: 65ch;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+.seller-avatar {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-weight: 600;
+    background: var(--pup-maroon);
+}
+
+.offer-box {
+    border: 1px solid rgba(27, 11, 11, 0.12);
+    border-radius: var(--pup-radius);
+    padding: 0.75rem 1rem;
+}
+
+.action-column {
+    align-self: flex-start;
+}
+
+
+@media (max-width: 991.98px) {
+    .mobile-bar {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 1040;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem 1rem;
+        background: #fff;
+        box-shadow: 0 -4px 14px rgba(27, 11, 11, 0.1);
+    }
+
+    body:has(.mobile-bar) {
+        padding-bottom: 5rem;
+    }
+}
+
+/* Seamless peso sign in the offer box */
+.offer-box .input-group-text,
+.offer-box .form-control {
+    background-color: #fff;
+    border-color: rgba(27, 11, 11, 0.18);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.offer-box .input-group-text {
+    border-right: 0;
+    padding-right: 0;
+}
+
+.offer-box .form-control {
+    border-left: 0;
+    padding-left: 0.5rem;
+}
+
+    /* Highlight both as one field when typing */
+    .offer-box .form-control:focus {
+        box-shadow: none;
+    }
+
+.offer-box .input-group:focus-within .input-group-text,
+.offer-box .input-group:focus-within .form-control {
+    border-color: var(--pup-maroon);
+}
+
+.gallery-stage {
+    flex: 1;
+    position: relative;
+    min-height: 22rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--pup-radius);
+    background-color: rgba(122, 0, 0, 0.06);
+}
+
+    .gallery-stage img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+.closed-notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    border-radius: var(--pup-radius);
+    background-color: rgba(122, 0, 0, 0.05);
+}

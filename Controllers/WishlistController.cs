@@ -62,7 +62,7 @@ namespace PUPalit.Controllers
         // POST: Wishlist/Remove
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Remove(int listingId)
+        public async Task<IActionResult> Remove(int listingId, bool fromDetails = false) // changed
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -76,6 +76,12 @@ namespace PUPalit.Controllers
             }
 
             TempData["Message"] = "Removed from your wishlist.";
+
+            // changed: stay on the listing if that's where the button was clicked
+            if (fromDetails)
+            {
+                return RedirectToAction("Details", "Listings", new { id = listingId });
+            }
             return RedirectToAction(nameof(Index));
         }
     }
