@@ -12,36 +12,47 @@
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">You haven't saved any listings yet.</div>
+    <div class="alert alert-info">
+        You haven't saved any listings yet.
+        <a asp-controller="Home" asp-action="Index" class="alert-link">Browse listings</a>
+    </div>
 }
 else
 {
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-3">
         @foreach (var item in Model)
         {
             var listing = item.Listing!;
             var firstPhoto = listing.Photos.OrderBy(p => p.Id).FirstOrDefault();
 
             <div class="col">
-                <div class="card h-100">
+                <div class="card listing-card h-100">
                     @if (firstPhoto != null)
                     {
                         <img src="@firstPhoto.FilePath" alt="Photo of @listing.Title"
-                             class="card-img-top" style="height: 180px; object-fit: cover;" />
+                             class="card-img-top" style="height: 130px; object-fit: cover;" />
                     }
                     else
                     {
-                        <div class="card-img-top bg-light text-muted d-flex align-items-center justify-content-center"
-                             style="height: 180px;">
+                        <div class="card-img-top text-muted small d-flex align-items-center justify-content-center"
+                            style="height: 130px; background-color: rgba(122, 0, 0, 0.06);">
                             No photo
                         </div>
                     }
-                    <div class="card-body">
-                        <h5 class="card-title">@listing.Title</h5>
-                        <p class="card-text fw-bold">₱@listing.Price.ToString("N2")</p>
-                        <p class="card-text small text-muted">@listing.Category?.Name · @listing.Status</p>
+                    <div class="card-body p-3 pb-2">
+                        <h5 class="card-title fs-6 mb-1 text-truncate" title="@listing.Title">@listing.Title</h5>
+                        <p class="card-text fw-bold mb-1">&#8369;@listing.Price.ToString("N2")</p>
+                        <p class="card-text small text-muted mb-2">@listing.Category?.Name &middot; @listing.Status</p>
+                        @if (listing.ExpiresAt != null && listing.ExpiresAt <= DateTime.UtcNow)
+                        {
+                            <span class="badge bg-warning text-dark">Archived</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(listing.CourseSubject))
+                        {
+                            <span class="badge bg-secondary d-inline-block text-truncate mw-100" title="@listing.CourseSubject">@listing.CourseSubject</span>
+                        }
                     </div>
-                    <div class="card-footer bg-white">
+                    <div class="card-footer p-2 px-3">
                         <a asp-controller="Listings" asp-action="Details" asp-route-id="@listing.Id"
                            class="btn btn-sm btn-outline-primary">View</a>
                         <form asp-action="Remove" method="post" class="d-inline">
