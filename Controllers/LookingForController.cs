@@ -124,7 +124,7 @@ namespace PUPalit.Controllers
             }
 
             // Only the person who posted it (or an admin) can close it
-            if (post.PosterName != await CurrentNameAsync() && !User.IsInRole("Admin"))
+            if (!IsPoster(post) && !User.IsInRole("Admin"))
             {
                 return Forbid();
             }
