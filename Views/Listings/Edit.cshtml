@@ -1,94 +1,196 @@
 @model PUPalit.Models.Listing
-
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit listing";
+    var photos = Model.Photos.OrderBy(p => p.Id).ToList();
+    var firstPhoto = photos.FirstOrDefault()?.FilePath;
 }
 
-<h4>Edit Listing</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<style>
+    .upload-area {
+        border: 2px dashed var(--bs-border-color);
+    }
+
+        .upload-area:focus-within {
+            border-color: var(--bs-primary);
+        }
+
+        .upload-area input {
+            opacity: 0;
+            cursor: pointer;
+        }
+</style>
+
+<div class="row justify-content-center g-4 py-4">
+    <div class="col-lg-6">
+        <h2>Edit listing</h2>
+        <p class="text-muted">Update your marketplace item.</p>
+
+        <form asp-action="Edit" method="post" enctype="multipart/form-data" id="editForm">
             <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
-                <input asp-for="Title" class="form-control" />
-                <span asp-validation-for="Title" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Price" class="control-label"></label>
-                <input asp-for="Price" class="form-control" />
-                <span asp-validation-for="Price" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CategoryId" class="control-label"></label>
-                <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId"></select>
-                <span asp-validation-for="CategoryId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CourseSubject" class="control-label"></label>
-                <input asp-for="CourseSubject" class="form-control" placeholder="Optional, e.g. BSCS or COMP 019" />
-                <span asp-validation-for="CourseSubject" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="MeetupLocationId" class="control-label"></label>
-                <select asp-for="MeetupLocationId" class="form-select" asp-items="ViewBag.MeetupLocationId">
-                    <option value="">No preference</option>
-                </select>
-                <span asp-validation-for="MeetupLocationId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Condition" class="control-label"></label>
-                <select asp-for="Condition" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ItemCondition>()"></select>
-                <span asp-validation-for="Condition" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ItemType" class="control-label"></label>
-                <select asp-for="ItemType" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ItemType>()"></select>
-                <span asp-validation-for="ItemType" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-                <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ListingStatus>()"></select>
-                <span asp-validation-for="Status" class="text-danger"></span>
-            </div>
             <input type="hidden" asp-for="PostedAt" />
-            <div class="form-group">
-                <label for="photos" class="control-label">Add photos (JPG, PNG or WEBP, up to 5 MB each, max 5 in total)</label>
-                <input type="file" id="photos" name="photos" class="form-control" multiple accept=".jpg,.jpeg,.png,.webp" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <section class="mb-4">
+                <h5 class="mb-3">Basic information</h5>
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Price" class="form-label"></label>
+                    <input asp-for="Price" class="form-control" />
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+            </section>
+
+            <section class="mb-4">
+                <h5 class="mb-3">Classification</h5>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label asp-for="CategoryId" class="form-label"></label>
+                        <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId"></select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="CourseSubject" class="form-label"></label>
+                        <input asp-for="CourseSubject" class="form-control" placeholder="e.g. BSCS or COMP 019" />
+                        <span asp-validation-for="CourseSubject" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Condition" class="form-label"></label>
+                        <select asp-for="Condition" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ItemCondition>()"></select>
+                        <span asp-validation-for="Condition" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="ItemType" class="form-label">Item type</label>
+                        <select asp-for="ItemType" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ItemType>()"></select>
+                        <span asp-validation-for="ItemType" class="text-danger"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mb-4">
+                <h5 class="mb-3">Transaction details</h5>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label asp-for="MeetupLocationId" class="form-label"></label>
+                        <select asp-for="MeetupLocationId" class="form-select" asp-items="ViewBag.MeetupLocationId">
+                            <option value="">No preference</option>
+                        </select>
+                        <span asp-validation-for="MeetupLocationId" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ListingStatus>()"></select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mb-4">
+                <h5 class="mb-3">Listing photos</h5>
+                <div class="upload-area position-relative rounded text-center p-4">
+                    <strong class="d-block">Click or drop photos here</strong>
+                    <small class="text-muted">JPG, PNG or WEBP, up to 5 MB each, max 5 in total</small>
+                    <input type="file" id="photos" name="photos" multiple accept=".jpg,.jpeg,.png,.webp"
+                           class="position-absolute top-0 start-0 w-100 h-100" aria-label="Add photos" />
+                </div>
                 <span class="text-danger">@Html.ValidationMessage("photos")</span>
-            </div>
-            <div class="form-group d-flex gap-2 mt-3">
-                <input type="submit" value="Save" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-            </div>
-        </form>
-        @* Remove button for photos *@
-        @if (Model.Photos.Any())
-        {
-            <h5 class="mt-4">Current photos</h5>
-            <div class="d-flex flex-wrap gap-2">
-                @foreach (var photo in Model.Photos)
+                <div id="pvNewPhotos" class="d-flex flex-wrap gap-2 mt-2"></div>
+
+                @if (photos.Any())
                 {
-                    <div class="text-center">
-                        <img src="@photo.FilePath" alt="Photo of @Model.Title" class="img-thumbnail d-block mb-1" style="max-height: 120px;" />
-                        <form asp-action="DeletePhoto" asp-route-id="@photo.Id" method="post"
-                              onsubmit="return confirm('Remove this photo?');">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
-                        </form>
+                    <p class="form-label mt-3">Current photos</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var photo in photos)
+                        {
+                            <div class="text-center">
+                                <img src="@photo.FilePath" alt="Photo of @Model.Title" class="img-thumbnail d-block mb-1" style="max-height: 100px;" />
+                                <button type="submit" form="deletePhoto-@photo.Id" class="btn btn-sm btn-outline-danger">Remove</button>
+                            </div>
+                        }
                     </div>
                 }
+            </section>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save</button>
             </div>
+        </form>
+
+        @foreach (var photo in photos)
+        {
+            <form asp-action="DeletePhoto" asp-route-id="@photo.Id" method="post" id="deletePhoto-@photo.Id"
+                  onsubmit="return confirm('Remove this photo?');"></form>
         }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="sticky-lg-top" style="top: 1rem; z-index: 1;">
+            <h2>Listing preview</h2>
+            <p class="invisible d-none d-lg-block" aria-hidden="true">&nbsp;</p>
+            <div class="card overflow-hidden">
+                <img id="pvImage" src="@firstPhoto" data-saved="@firstPhoto" alt="Item photo"
+                     class="card-img-top @(firstPhoto == null ? "d-none" : "")" style="height: 220px; object-fit: cover;" />
+                <div id="pvNoImage" class="text-muted text-center py-5 border-bottom @(firstPhoto != null ? "d-none" : "")">No photo</div>
+                <div class="card-body text-break">
+                    <h5 id="pvTitle"></h5>
+                    <p id="pvPrice" class="fw-bold fs-4"></p>
+                    <p id="pvMeta" class="small text-muted"></p>
+                    <p id="pvDescription" class="mb-0" style="white-space: pre-line;"></p>
+                </div>
+            </div>
+            <p class="small text-muted mt-3">Preview updates as you type</p>
+        </div>
     </div>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
-}
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const byId = id => document.getElementById(id);
+        const selected = id => byId(id).selectedOptions[0]?.text ?? '';
+        const photoInput = byId('photos');
+        let photoUrls = [];
+
+        function updatePreview() {
+            const price = Number(byId('Price').value.replace(/,/g, '')) || 0;
+            byId('pvTitle').textContent = byId('Title').value.trim() || 'Untitled';
+            byId('pvPrice').textContent = '₱' + price.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            byId('pvMeta').textContent = `${selected('CategoryId')} · ${selected('Status')}`;
+            byId('pvDescription').textContent = byId('Description').value;
+        }
+
+        function updatePhotos() {
+            photoUrls.forEach(url => URL.revokeObjectURL(url));
+            photoUrls = [...photoInput.files].map(file => URL.createObjectURL(file));
+
+            const image = byId('pvImage');
+            const source = image.dataset.saved || photoUrls[0];
+            if (source) image.src = source;
+            image.classList.toggle('d-none', !source);
+            byId('pvNoImage').classList.toggle('d-none', !!source);
+
+            byId('pvNewPhotos').replaceChildren(...photoUrls.map(url => {
+                const thumb = new Image(60, 60);
+                thumb.src = url;
+                thumb.alt = 'New photo';
+                thumb.className = 'rounded';
+                thumb.style.objectFit = 'cover';
+                return thumb;
+            }));
+        }
+
+        byId('editForm').addEventListener('input', updatePreview);
+        byId('editForm').addEventListener('change', updatePreview);
+        photoInput.addEventListener('change', updatePhotos);
+        updatePreview();
+    </script>
+}   
