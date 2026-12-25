@@ -1,11 +1,14 @@
-﻿<div id="chatBox" class="chat-box" hidden>
+﻿<div id="chatBox" class="chat-box closed">
     <div class="chat-head">
         <button type="button" id="chatBack" aria-label="Back" hidden>‹</button>
         <div class="me-auto text-truncate">
             <strong id="chatName" class="d-block"></strong>
             <small id="chatTitle"></small>
         </div>
-        <button type="button" id="chatMin" aria-label="Minimize">—</button>
+        <button type="button" id="chatMin" aria-label="Minimize" title="Minimize">
+            <svg class="icon-min" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+            <svg class="icon-max" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5" /></svg>
+        </button>
         <button type="button" id="chatClose" aria-label="Close">✕</button>
     </div>
     <div id="chatBody" class="chat-body"></div>
@@ -61,11 +64,19 @@
             body.scrollTop = body.scrollHeight;
         }
 
+        // Keeps the button's icon (via CSS) and label in step with the state
+        function setMin(min) {
+            box.classList.toggle('min', min);
+            const label = min ? 'Maximize' : 'Minimize';
+            $('chatMin').setAttribute('aria-label', label);
+            $('chatMin').title = label;
+        }
+
         function open(id) {
             listingId = id; buyerId = null; shown = -1;
             body.replaceChildren();
-            box.hidden = false;
-            box.classList.remove('min');
+            box.classList.remove('closed');
+            setMin(false);
             clearInterval(timer);
             timer = setInterval(load, 4000);
             load();
@@ -89,8 +100,8 @@
         });
 
         $('chatBack').onclick = () => { buyerId = null; shown = -1; load(); };
-        $('chatMin').onclick = () => box.classList.toggle('min');
-        $('chatClose').onclick = () => { box.hidden = true; clearInterval(timer); };
+        $('chatMin').onclick = () => setMin(!box.classList.contains('min'));
+        $('chatClose').onclick = () => { box.classList.add('closed'); clearInterval(timer); };
 
         if (new URLSearchParams(location.search).get('chat'))
             open(location.pathname.split('/').pop());
