@@ -6,7 +6,9 @@
 <div class="feed-heading mb-3">
     <h1 class="h3 mb-0">Lagoon Zones</h1>
     <button type="button" class="btn btn-primary btn-sm"
-            data-bs-toggle="modal" data-bs-target="#zoneModal">Add zone</button>
+            data-bs-toggle="modal" data-bs-target="#zoneModal">
+        Add zone
+    </button>
 </div>
 
 @if (!Model.Any())
@@ -30,10 +32,14 @@ else
                             <button type="button" class="btn btn-sm btn-outline-primary"
                                     data-bs-toggle="modal" data-bs-target="#zoneModal"
                                     data-id="@item.Id" data-name="@item.Name"
-                                    data-description="@item.Description">Edit</button>
+                                    data-description="@item.Description">
+                                Edit
+                            </button>
                             <button type="button" class="btn btn-sm btn-danger"
                                     data-bs-toggle="modal" data-bs-target="#deleteZoneModal"
-                                    data-id="@item.Id" data-name="@item.Name">Delete</button>
+                                    data-id="@item.Id" data-name="@item.Name">
+                                Delete
+                            </button>
                         </td>
                     </tr>
                 }

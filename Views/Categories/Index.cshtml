@@ -1,41 +1,230 @@
 @model IEnumerable<PUPalit.Models.Category>
-
-    @{
+@{
     ViewData["Title"] = "Categories";
-    }
-
-    <h1>Categories</h1>
-
-    <p>
-        <a asp-action="Create" class="btn btn-primary">Create New</a>
-    </p>
-    @if (TempData["Error"] != null)
-    {
-    <div class="alert alert-danger">@TempData["Error"]</div>
-    }
-    <table class="table">
-        <thead>
-            <tr>
-                <th>
-                    @Html.DisplayNameFor(model => model.Name)
-                </th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model) {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Name)
-                </td>
-                <td>
-                    <div class="d-flex gap-1 justify-content-end">
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Edit</a>
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
-                    </div>
-                </td>
-            </tr>
+    var listings = ((List<PUPalit.Models.Listing>)ViewData["Listings"]!).ToLookup(l => l.CategoryId);
 }
-        </tbody>
-    </table>
+
+<div class="feed-heading mb-3">
+    <h1 class="h3 mb-0">Categories</h1>
+    <button type="button" class="btn btn-primary btn-sm"
+            data-bs-toggle="modal" data-bs-target="#categoryModal">
+        Create New
+    </button>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table align-middle">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.Name)</th>
+            <th class="text-end">Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+
+            <tr>
+                <td class="fw-semibold">@item.Name</td>
+                <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-sm btn-secondary"
+                            data-bs-toggle="modal" data-bs-target="#categoryModal"
+                            data-id="@item.Id" data-name="@item.Name">
+                        Rename
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-primary"
+                            data-bs-toggle="modal" data-bs-target="#detailsModal"
+                            data-id="@item.Id" data-name="@item.Name">
+                        Details
+                    </button>
+   
+
+                    <template id="items-@item.Id">
+                        @foreach (var listing in listings[item.Id])
+                        {
+                            var status = listing.Status.ToString();
+                            var color = status == "Available" ? "bg-success"
+                                : status == "Reserved" ? "bg-warning text-dark"
+                                : "bg-secondary";
+
+                            <li class="d-flex justify-content-between align-items-center gap-3 py-2 border-bottom" data-status="@status">
+                                <a class="text-decoration-none text-break" asp-controller="Listings" asp-action="Details" asp-route-id="@listing.Id">@listing.Title</a>
+                                <span class="badge rounded-pill @color">@status</span>
+                            </li>
+                        }
+                    </template>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h4 modal-title text-break" id="detailsHeading"></h2>
+                <span class="text-muted ms-auto me-3 text-nowrap" id="categoryCount"></span>
+                <button type="button" class="btn-close ms-0" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between small text-muted border-bottom pb-2">
+                    <span>Item</span>
+                    <span>Status</span>
+                </div>
+                <ul id="categoryItems" class="list-unstyled mb-2"></ul>
+                <p id="categoryEmpty" class="text-muted my-2">No items yet.</p>
+                <p id="categoryTotals" class="small text-muted mb-0"></p>
+               
+            </div>
+            <div class="modal-footer justify-content-end gap-2">
+                <button type="button" class="btn btn-danger m-0" id="detailsDelete"
+                        data-bs-toggle="modal" data-bs-target="#deleteCategoryModal">
+                    Delete
+                </button>
+                <button type="button" class="btn btn-primary m-0" id="detailsEdit"
+                        data-bs-toggle="modal" data-bs-target="#categoryModal">
+                    Rename category
+                </button>
+                <p id="categoryLocked" class="w-100 text-end small text-muted m-0">Can't delete: this category has items.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="categoryModal" tabindex="-1" aria-labelledby="categoryHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h4 modal-title" id="categoryHeading">Add category</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Create" method="post" id="categoryForm">
+                    <input type="hidden" name="Id" id="categoryId" />
+                    <label for="categoryName" class="form-label">Name</label>
+                    <input id="categoryName" name="Name" class="form-control mb-3" required />
+                    <button type="submit" class="btn btn-primary w-100" id="categorySave">Add category</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h5 modal-title" id="deleteCategoryHeading">Delete category?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-break">
+                <strong id="deleteCategoryName"></strong> will be permanently deleted.
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="Delete" method="post" class="m-0">
+                    <input type="hidden" name="id" id="deleteCategoryId" />
+                    <button type="submit" class="btn btn-danger">Delete category</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="renameCategoryModal" tabindex="-1" aria-labelledby="renameCategoryHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h5 modal-title" id="renameCategoryHeading">Rename category?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-break">
+                <strong id="renameOld"></strong> will be renamed to <strong id="renameNew"></strong>.
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="renameConfirm">Rename</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const byId = id => document.getElementById(id);
+        const modal = id => bootstrap.Modal.getOrCreateInstance(byId(id));
+        const createUrl = '@Url.Action("Create")';
+        const editUrl = '@Url.Action("Edit")';
+        let originalName = '';
+        let renaming = false;
+
+        byId('detailsModal').addEventListener('show.bs.modal', e => {
+            const { id, name } = e.relatedTarget.dataset;
+            byId('detailsHeading').textContent = name;
+
+            byId('categoryItems').replaceChildren(byId(`items-${id}`).content.cloneNode(true));
+            const rows = [...byId('categoryItems').children];
+            const hasItems = rows.length > 0;
+
+            const totals = {};
+            rows.forEach(row => totals[row.dataset.status] = (totals[row.dataset.status] || 0) + 1);
+
+            byId('categoryCount').textContent = `${rows.length} ${rows.length === 1 ? 'item' : 'items'}`;
+            byId('categoryTotals').textContent = Object.entries(totals)
+                .map(([status, count]) => `${count} ${status.toLowerCase()}`).join(' · ');
+            byId('categoryEmpty').hidden = hasItems;
+            byId('categoryLocked').hidden = !hasItems;
+
+            const remove = byId('detailsDelete');
+            remove.disabled = hasItems;
+            remove.classList.toggle('btn-danger', !hasItems);
+            remove.classList.toggle('btn-outline-secondary', hasItems);
+
+            // Pass the category on to the Edit and Delete popups
+            [byId('detailsEdit'), remove].forEach(button => Object.assign(button.dataset, { id, name }));
+        });
+
+        byId('categoryModal').addEventListener('show.bs.modal', e => {
+            if (!e.relatedTarget) return; // coming back from Cancel
+            const { id, name } = e.relatedTarget.dataset;
+            originalName = name || '';
+
+            byId('categoryForm').action = id ? `${editUrl}/${id}` : createUrl;
+            byId('categoryId').value = id || 0;
+            byId('categoryName').value = originalName;
+            byId('categoryHeading').textContent = id ? 'Edit category' : 'Add category';
+            byId('categorySave').textContent = id ? 'Save changes' : 'Add category';
+        });
+
+        byId('deleteCategoryModal').addEventListener('show.bs.modal', e => {
+            byId('deleteCategoryId').value = e.relatedTarget.dataset.id;
+            byId('deleteCategoryName').textContent = e.relatedTarget.dataset.name;
+        });
+
+        byId('categoryForm').addEventListener('submit', e => {
+            const newName = byId('categoryName').value.trim();
+            if (!originalName || newName === originalName) return;
+
+            e.preventDefault();
+            byId('renameOld').textContent = originalName;
+            byId('renameNew').textContent = newName;
+            modal('categoryModal').hide();
+            modal('renameCategoryModal').show();
+        });
+
+        byId('renameConfirm').addEventListener('click', () => {
+            renaming = true;
+            byId('renameConfirm').disabled = true;
+            byId('categoryForm').submit();
+        });
+
+        byId('renameCategoryModal').addEventListener('hidden.bs.modal', () => {
+            if (!renaming) modal('categoryModal').show();
+        });
+    </script>
+}
