@@ -1,44 +1,92 @@
 @model PUPalit.Models.CampusEvent
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Campus Event";
 }
 
-<h4>Edit Campus Event</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
-                <input asp-for="Title" class="form-control" />
-                <span asp-validation-for="Title" class="text-danger"></span>
+<h1 class="h2 mt-2 mb-4">Edit campus event</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Title" class="form-label">Event name</label>
+                            <input asp-for="Title" class="form-control" placeholder="e.g. Org fair" />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="StartsAt" class="form-label">Starts at</label>
+                            <input asp-for="StartsAt" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control" />
+                            <span asp-validation-for="StartsAt" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Location" class="form-label">Location</label>
+                            <input asp-for="Location" class="form-control" placeholder="e.g. Lagoon" />
+                            <span asp-validation-for="Location" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="6" placeholder="What's happening, and who can join?"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <p class="text-muted mb-2">Preview</p>
+        <div class="card">
+            <div class="event-date">
+                <span id="previewMonth">Month</span>
+                <strong id="previewDay">--</strong>
+                <span id="previewTime">Time</span>
             </div>
-            <div class="form-group">
-                <label asp-for="Location" class="control-label"></label>
-                <input asp-for="Location" class="form-control" />
-                <span asp-validation-for="Location" class="text-danger"></span>
+            <div class="card-body p-4 text-break">
+                <h4 id="previewTitle">Event name</h4>
+                <p id="previewLocation" class="fw-semibold">Location</p>
+                <p id="previewDescription" class="text-muted mb-0" style="white-space: pre-line;">Description</p>
             </div>
-            <div class="form-group">
-                <label asp-for="StartsAt" class="control-label"></label>
-                <input asp-for="StartsAt" class="form-control" />
-                <span asp-validation-for="StartsAt" class="text-danger"></span>
-            </div>
-            <div class="form-group d-flex gap-2 mt-3">
-                <input type="submit" value="Save" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const field = id => document.getElementById(id);
+
+        function show(id, value, fallback) {
+            field(id).textContent = value || fallback;
+        }
+
+        function updatePreview() {
+            show('previewTitle', field('Title').value.trim(), 'Event name');
+            show('previewLocation', field('Location').value.trim(), 'Location');
+            show('previewDescription', field('Description').value.trim(), 'Description');
+
+            const value = field('StartsAt').value;
+            const date = value ? new Date(value) : null;
+            show('previewMonth', date?.toLocaleString('en-US', { month: 'long' }), 'Month');
+            show('previewDay', date?.getDate(), '--');
+            show('previewTime', date?.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }), 'Time');
+        }
+
+        ['Title', 'StartsAt', 'Location', 'Description'].forEach(id =>
+            field(id).addEventListener('input', updatePreview));
+
+        updatePreview(); // show the saved event on page load
+    </script>
 }

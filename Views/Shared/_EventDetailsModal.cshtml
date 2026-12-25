@@ -1,0 +1,148 @@
+﻿@{
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="modal fade" id="eventDetailsModal" tabindex="-1" aria-labelledby="eventDetailsHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0 align-items-start">
+                <div>
+                    <h2 class="h3 modal-title" id="eventDetailsHeading">Event details</h2>
+                    <p class="text-muted mb-0">Here's what's happening on campus.</p>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="eventDetailsTitle" class="form-label">Event name</label>
+                        <input id="eventDetailsTitle" class="form-control" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="eventDetailsDate" class="form-label">Starts at</label>
+                        <input id="eventDetailsDate" class="form-control" readonly />
+                    </div>
+                    <div class="col-md-6">
+                        <label for="eventDetailsLocation" class="form-label">Location</label>
+                        <input id="eventDetailsLocation" class="form-control" readonly />
+                    </div>
+                    <div class="col-12">
+                        <label for="eventDetailsDescription" class="form-label">Description</label>
+                        <textarea id="eventDetailsDescription" class="form-control" rows="4" readonly></textarea>
+                    </div>
+                </div>
+
+                @if (isAdmin)
+                {
+                    <button type="button" class="btn btn-primary w-100 mt-4"
+                            data-bs-toggle="modal" data-bs-target="#editEventModal">
+                        Edit event
+                    </button>
+                    <div class="text-center mt-2">
+                        <button type="button" class="btn btn-link text-danger"
+                                data-bs-toggle="modal" data-bs-target="#deleteEventModal">
+                            Delete event
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (isAdmin)
+{
+    <div class="modal fade" id="editEventModal" tabindex="-1" aria-labelledby="editEventHeading" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content border-0 p-2">
+                <div class="modal-header border-0 align-items-start">
+                    <div>
+                        <h2 class="h3 modal-title" id="editEventHeading">Edit event</h2>
+                        <p class="text-muted mb-0">Update the event details below.</p>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form asp-controller="Events" asp-action="Edit" method="post" id="editEventForm">
+                        <input type="hidden" name="Id" id="editEventId" />
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="editEventTitle" class="form-label">Event name</label>
+                                <input id="editEventTitle" name="Title" class="form-control" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editEventStarts" class="form-label">Starts at</label>
+                                <input id="editEventStarts" name="StartsAt" type="datetime-local" class="form-control" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editEventLocation" class="form-label">Location</label>
+                                <input id="editEventLocation" name="Location" class="form-control" />
+                            </div>
+                            <div class="col-12">
+                                <label for="editEventDescription" class="form-label">Description</label>
+                                <textarea id="editEventDescription" name="Description" class="form-control" rows="4"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 mt-4">Save changes</button>
+                        <div class="text-center mt-2">
+                            <button type="button" class="btn btn-link"
+                                    data-bs-toggle="modal" data-bs-target="#eventDetailsModal">
+                                Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="modal fade" id="deleteEventModal" tabindex="-1" aria-labelledby="deleteEventLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 p-2">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title" id="deleteEventLabel">Delete event?</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-break">
+                        <strong id="deleteEventTitle"></strong> will be permanently deleted.
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form asp-controller="Events" asp-action="Delete" method="post" class="m-0">
+                            <input type="hidden" name="id" id="deleteEventId" />
+                            <button type="submit" class="btn btn-danger">Delete event</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <script>
+        (() => {
+            const byId = id => document.getElementById(id);
+            const form = byId('editEventForm');
+            const baseAction = form?.getAttribute('action');
+            let current = {};
+
+            byId('eventDetailsModal').addEventListener('show.bs.modal', e => {
+                // Coming back from Cancel has no data, so keep what's shown
+               if (!e.relatedTarget?.dataset.id) return;
+                current = e.relatedTarget.dataset;
+
+                ['Title', 'Date', 'Location', 'Description'].forEach(name =>
+                    byId('eventDetails' + name).value = current[name.toLowerCase()] || '');
+
+                if (form) {
+                    byId('deleteEventId').value = current.id;
+                    byId('deleteEventTitle').textContent = current.title;
+                    }
+                });
+
+            byId('editEventModal')?.addEventListener('show.bs.modal', () => {
+                form.action = baseAction + '/' + current.id;
+                ['Id', 'Title', 'Starts', 'Location', 'Description'].forEach(name =>
+                    byId('editEvent' + name).value = current[name.toLowerCase()] || '');
+                });
+        })();
+    </script>
