@@ -38,12 +38,15 @@ else if (isAdmin)
                         <td class="events-col-desc">@Html.DisplayFor(modelItem => item.Description)</td>
                         <td>@Html.DisplayFor(modelItem => item.Location)</td>
                         <td class="text-nowrap">@Html.DisplayFor(modelItem => item.StartsAt)</td>
-                        <td>
-                            <div class="d-flex gap-1 justify-content-end flex-nowrap">
-                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary event-action-btn">Details</a>
-                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-secondary event-action-btn">Edit</a>
-                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger event-action-btn">Delete</a>
-                            </div>
+                        <td class="text-end">
+                            <a href="#" role="button" class="btn btn-sm btn-outline-primary event-action-btn"
+                               data-bs-toggle="modal" data-bs-target="#eventDetailsModal"
+                               data-id="@item.Id"
+                               data-title="@item.Title"
+                               data-date="@item.StartsAt.ToString("MMMM d, yyyy, h:mm tt")"
+                               data-starts="@item.StartsAt.ToString("yyyy-MM-ddTHH:mm")"
+                               data-location="@item.Location"
+                               data-description="@item.Description">Details</a>
                         </td>
                     </tr>
                 }
@@ -57,8 +60,14 @@ else
         @foreach (var e in Model)
         {
             <div class="col">
-                <a class="card listing-card event-row-card feed-event-card h-100 overflow-hidden d-flex flex-row align-items-stretch text-decoration-none text-body"
-                   asp-controller="Events" asp-action="Details" asp-route-id="@e.Id">
+                <a href="#" role="button"
+                   class="card listing-card event-row-card feed-event-card h-100 overflow-hidden d-flex flex-row align-items-stretch text-decoration-none text-body"
+                   data-bs-toggle="modal" data-bs-target="#eventDetailsModal"
+                   data-id="@e.Id"
+                   data-title="@e.Title"
+                   data-date="@e.StartsAt.ToString("MMMM d, yyyy, h:mm tt")"
+                   data-location="@e.Location"
+                   data-description="@e.Description">
                     <div class="event-date feed-event-date flex-shrink-0">
                         <span>@e.StartsAt.ToString("MMM")</span>
                         <strong>@e.StartsAt.Day</strong>
@@ -73,3 +82,5 @@ else
         }
     </div>
 }
+
+<partial name="_EventDetailsModal" />
