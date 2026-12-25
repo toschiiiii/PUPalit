@@ -1,43 +1,114 @@
 @model IEnumerable<PUPalit.Models.LagoonZone>
-
 @{
     ViewData["Title"] = "Lagoon Zones";
 }
 
-<h1>Lagoon Zones</h1>
+<div class="feed-heading mb-3">
+    <h1 class="h3 mb-0">Lagoon Zones</h1>
+    <button type="button" class="btn btn-primary btn-sm"
+            data-bs-toggle="modal" data-bs-target="#zoneModal">Add zone</button>
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Description)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Description)
-            </td>
-            <td>
-                <div class="d-flex gap-1 justify-content-end">
-                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Details</a>
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-secondary">Edit</a>
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
-                </div>
-            </td>
-        </tr>
+@if (!Model.Any())
+{
+    <p class="text-muted">No zones yet. Add the first one.</p>
 }
-    </tbody>
-</table>
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Name</th><th>Description</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.Name</td>
+                        <td>@item.Description</td>
+                        <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-primary"
+                                    data-bs-toggle="modal" data-bs-target="#zoneModal"
+                                    data-id="@item.Id" data-name="@item.Name"
+                                    data-description="@item.Description">Edit</button>
+                            <button type="button" class="btn btn-sm btn-danger"
+                                    data-bs-toggle="modal" data-bs-target="#deleteZoneModal"
+                                    data-id="@item.Id" data-name="@item.Name">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="modal fade" id="zoneModal" tabindex="-1" aria-labelledby="zoneHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h4 modal-title" id="zoneHeading">Add zone</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form asp-action="Create" method="post" id="zoneForm">
+                    <input type="hidden" name="Id" id="zoneId" />
+                    <div class="mb-3">
+                        <label for="zoneName" class="form-label">Name</label>
+                        <input id="zoneName" name="Name" class="form-control" required />
+                    </div>
+                    <div class="mb-4">
+                        <label for="zoneDescription" class="form-label">Description</label>
+                        <textarea id="zoneDescription" name="Description" class="form-control" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" id="zoneSave">Add zone</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteZoneModal" tabindex="-1" aria-labelledby="deleteZoneHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h5 modal-title" id="deleteZoneHeading">Delete zone?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-break">
+                <strong id="deleteZoneName"></strong> will be permanently deleted.
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="Delete" method="post" class="m-0">
+                    <input type="hidden" name="id" id="deleteZoneId" />
+                    <button type="submit" class="btn btn-danger">Delete zone</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const byId = id => document.getElementById(id);
+        const createUrl = '@Url.Action("Create")';
+        const editUrl = '@Url.Action("Edit")';
+
+        byId('zoneModal').addEventListener('show.bs.modal', e => {
+            const { id, name, description } = e.relatedTarget.dataset;
+            const title = id ? 'Edit zone' : 'Add zone';
+
+            byId('zoneForm').action = id ? `${editUrl}/${id}` : createUrl;
+            byId('zoneId').value = id || 0;
+            byId('zoneName').value = name || '';
+            byId('zoneDescription').value = description || '';
+            byId('zoneHeading').textContent = title;
+            byId('zoneSave').textContent = id ? 'Save changes' : title;
+        });
+
+        byId('deleteZoneModal').addEventListener('show.bs.modal', e => {
+            byId('deleteZoneId').value = e.relatedTarget.dataset.id;
+            byId('deleteZoneName').textContent = e.relatedTarget.dataset.name;
+        });
+    </script>
+}
