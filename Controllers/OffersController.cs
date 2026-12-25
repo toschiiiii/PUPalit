@@ -69,7 +69,7 @@ namespace PUPalit.Controllers
                 TempData["Error"] = "Your offer cannot be higher than the asking price (" + Money(listing.Price) + ").";
             }
             else if (await _context.Offers.AnyAsync(o => o.ListingId == offer.ListingId
-                && o.BuyerName == offer.BuyerName
+                && o.BuyerId == offer.BuyerId
                 && (o.Status == OfferStatus.Pending || o.Status == OfferStatus.Countered)))
             {
                 TempData["Error"] = "You already have an open offer on this item. Please wait for a reply.";
@@ -103,7 +103,7 @@ namespace PUPalit.Controllers
 
             // Only the seller answers a new offer, and only the buyer answers a counter offer
             var isSeller = User.IsInRole("Admin") || listing.SellerId == User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var isBuyer = offer.BuyerName == await CurrentNameAsync();
+            var isBuyer = offer.BuyerId == User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (offer.Status == OfferStatus.Pending && !isSeller) return Forbid();
             if (offer.Status == OfferStatus.Countered && !isBuyer) return Forbid();
 

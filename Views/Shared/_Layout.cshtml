@@ -34,12 +34,12 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Listings" asp-action="Index">Listings</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Events" asp-action="Index">Events</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="LookingFor" asp-action="Index">Looking For</a>
-                        </li>
+                        @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-area="" asp-controller="Events" asp-action="Index">Events</a>
+                                </li>
+                            }
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="SellerDirectory" asp-action="Index">Sellers</a>
                         </li>
