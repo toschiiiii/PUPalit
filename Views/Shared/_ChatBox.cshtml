@@ -1,0 +1,109 @@
+﻿<div id="chatBox" class="chat-box closed">
+    <div class="chat-head">
+        <button type="button" id="chatBack" aria-label="Back" hidden>‹</button>
+        <div class="me-auto text-truncate">
+            <strong id="chatName" class="d-block"></strong>
+            <small id="chatTitle"></small>
+        </div>
+        <button type="button" id="chatMin" aria-label="Minimize" title="Minimize">
+            <svg class="icon-min" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+            <svg class="icon-max" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1.5" /></svg>
+        </button>
+        <button type="button" id="chatClose" aria-label="Close">✕</button>
+    </div>
+    <div id="chatBody" class="chat-body"></div>
+    <form id="chatForm" method="post" class="chat-form">
+        <input name="body" class="form-control" maxlength="500" placeholder="Aa" autocomplete="off" required />
+        <button type="submit" class="btn btn-primary" aria-label="Send">➤</button>
+    </form>
+</div>
+
+<script>
+    (() => {
+        const $ = id => document.getElementById(id);
+        const box = $('chatBox'), body = $('chatBody'), form = $('chatForm');
+        let listingId, buyerId, timer, shown;
+
+        function add(tag, className, text) {
+            const el = document.createElement(tag);
+            el.className = className;
+            el.textContent = text; // never innerHTML, so messages can't inject code
+            body.append(el);
+            return el;
+        }
+
+        async function load() {
+            const asked = `${listingId}|${buyerId}`;
+            const query = new URLSearchParams({ listingId });
+            if (buyerId) query.set('buyerId', buyerId);
+            const res = await fetch('/Messages/Thread?' + query);
+            if (res.redirected) { location.href = '/Messages?listingId=' + listingId; return; }
+            if (!res.ok || asked !== `${listingId}|${buyerId}`) return;
+            const data = await res.json();
+
+            $('chatTitle').textContent = data.title;
+            form.hidden = !!data.buyers;
+            $('chatBack').hidden = !data.isSeller;
+
+            if (data.buyers) {
+                $('chatName').textContent = 'Messages';
+                body.replaceChildren();
+                if (!data.buyers.length) add('p', 'text-muted text-center', 'No messages yet.');
+                data.buyers.forEach(b => add('button', 'btn btn-secondary w-100 mb-2', b.name)
+                    .onclick = () => { buyerId = b.id; shown = -1; load(); });
+                return;
+            }
+
+            $('chatName').textContent = data.name;
+            if (data.messages.length === shown) return;
+            shown = data.messages.length;
+            body.replaceChildren();
+            if (!shown) add('p', 'text-muted text-center', 'Say hello 👋');
+            data.messages.forEach(m => add('div', 'bubble' + (m.mine ? ' mine' : ''), m.body)
+                .title = new Date(m.sentAt).toLocaleString());
+            body.scrollTop = body.scrollHeight;
+        }
+
+        // Keeps the button's icon (via CSS) and label in step with the state
+        function setMin(min) {
+            box.classList.toggle('min', min);
+            const label = min ? 'Maximize' : 'Minimize';
+            $('chatMin').setAttribute('aria-label', label);
+            $('chatMin').title = label;
+        }
+
+        function open(id) {
+            listingId = id; buyerId = null; shown = -1;
+            body.replaceChildren();
+            box.classList.remove('closed');
+            setMin(false);
+            clearInterval(timer);
+            timer = setInterval(load, 4000);
+            load();
+        }
+
+        document.addEventListener('click', e => {
+            const link = e.target.closest('a[href*="/Messages?listingId=" i]');
+            if (!link || e.ctrlKey || e.metaKey) return;
+            e.preventDefault();
+            open(new URL(link.href).searchParams.get('listingId'));
+        });
+
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            const data = new FormData(form);
+            data.set('listingId', listingId);
+            if (buyerId) data.set('buyerId', buyerId);
+            const res = await fetch('/Messages/Send', { method: 'POST', body: data });
+            if (res.ok && !res.redirected) { form.elements.body.value = ''; load(); }
+            else alert('Message not sent. Please try again.');
+        });
+
+        $('chatBack').onclick = () => { buyerId = null; shown = -1; load(); };
+        $('chatMin').onclick = () => setMin(!box.classList.contains('min'));
+        $('chatClose').onclick = () => { box.classList.add('closed'); clearInterval(timer); };
+
+        if (new URLSearchParams(location.search).get('chat'))
+            open(location.pathname.split('/').pop());
+    })();
+</script>

@@ -4,10 +4,8 @@
     ViewData["Title"] = "Details";
 }
 
-<h1>Details</h1>
-
 <div>
-    <h4>CampusEvent</h4>
+    <h4>Campus Event Details</h4>
     <hr />
     <dl class="row">
         <dt class = "col-sm-2">
@@ -39,7 +37,7 @@
 <div>
     @if (User.IsInRole("Admin"))
     {
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a>  <span>|</span>
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-secondary">Edit</a>
     }
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
 </div>

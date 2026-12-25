@@ -1,0 +1,68 @@
+﻿@model PUPalit.Models.Listing
+@using System.Security.Claims
+@using PUPalit.Models
+@{
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isSeller = User.IsInRole("Admin") || (userId != null && Model.SellerId == userId);
+    var offers = ViewData["Offers"] as List<Offer> ?? new List<Offer>();
+    var hasOpen = offers.Any(o => o.Status == OfferStatus.Pending || o.Status == OfferStatus.Countered);
+    var canOffer = userId != null && !isSeller && !hasOpen && Model.Status == ListingStatus.Available;
+}
+
+@if (canOffer || offers.Any())
+{
+    <div class="offer-box mb-2">
+    <div class="fw-semibold">@(isSeller ? $"Offers received ({offers.Count})" : canOffer ? "Make an offer" : "Your offers")</div>
+
+        @if (canOffer)
+        {
+            <form asp-controller="Offers" asp-action="Create" method="post" class="mt-3">
+                <input type="hidden" name="ListingId" value="@Model.Id" />
+                <div class="input-group">
+                    <span class="input-group-text">&#8369;</span>
+                    <input type="number" name="Amount" step="0.01" min="0.01" max="@Model.Price" class="form-control"
+                           placeholder="Your offer" aria-label="Your offer" required />
+                    <button type="submit" class="btn btn-outline-primary">Send</button>
+                </div>
+            </form>
+        }
+
+        @foreach (var o in offers)
+        {
+            <div class="border-top pt-2 mt-2">
+                <div class="d-flex justify-content-between gap-2">
+                    <span>
+                        @if (isSeller)
+                        {
+                            <span>@o.BuyerName &middot; </span>
+                        }
+                        <strong>&#8369;@o.Amount.ToString("N2")</strong>
+                        @if (o.CounterAmount != null)
+                        {
+                            <small class="text-muted">counter &#8369;@o.CounterAmount.Value.ToString("N2")</small>
+                        }
+                    </span>
+                    <span class="badge bg-secondary">@o.Status</span>
+                </div>
+
+                @if (o.Status == OfferStatus.Pending && isSeller)
+                {
+                    <form asp-controller="Offers" asp-action="Respond" asp-route-id="@o.Id" method="post" class="d-flex flex-wrap gap-2 mt-2">
+                        <button name="decision" value="accept" class="btn btn-success btn-sm">Accept</button>
+                        <button name="decision" value="decline" class="btn btn-secondary btn-sm">Decline</button>
+                        <input type="number" name="counterAmount" step="0.01" class="form-control form-control-sm w-auto"
+                               placeholder="&#8369; counter" aria-label="Counter amount" />
+                        <button name="decision" value="counter" class="btn btn-outline-primary btn-sm">Counter</button>
+                    </form>
+                }
+                else if (o.Status == OfferStatus.Countered && !isSeller)
+                {
+                    <form asp-controller="Offers" asp-action="Respond" asp-route-id="@o.Id" method="post" class="d-flex gap-2 mt-2">
+                        <button name="decision" value="accept-counter" class="btn btn-success btn-sm">Accept counter</button>
+                        <button name="decision" value="decline-counter" class="btn btn-secondary btn-sm">Decline</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+}

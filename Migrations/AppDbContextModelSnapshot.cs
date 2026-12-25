@@ -583,8 +583,14 @@ namespace PUPalit.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("varchar(500)");
 
+                    b.Property<string>("BuyerId")
+                        .HasColumnType("longtext");
+
                     b.Property<int>("ListingId")
                         .HasColumnType("int");
+
+                    b.Property<string>("SenderId")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("SenderName")
                         .IsRequired()
@@ -768,15 +774,15 @@ namespace PUPalit.Migrations
 
                     b.ToTable("SellerSchedules");
                 });
-                  
+
             modelBuilder.Entity("PUPalit.Models.WishlistItem", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");                    
-                    
+                        .HasColumnType("int");
+
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
-                  
+
                     b.Property<DateTime>("AddedAt")
                         .HasColumnType("datetime(6)");
 
@@ -996,7 +1002,7 @@ namespace PUPalit.Migrations
 
                     b.Navigation("SellerProfile");
                 });
-                  
+
             modelBuilder.Entity("PUPalit.Models.WishlistItem", b =>
                 {
                     b.HasOne("PUPalit.Models.Listing", "Listing")

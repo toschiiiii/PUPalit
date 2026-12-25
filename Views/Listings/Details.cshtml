@@ -1,144 +1,186 @@
 @model PUPalit.Models.Listing
 @using System.Security.Claims
 @{
+    ViewData["Title"] = Model.Title;
+
     var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-    var isAdmin = User.IsInRole("Admin");
+    var isOwner = userId != null && Model.SellerId == userId;
+    var canManage = User.IsInRole("Admin") || isOwner;
+    var canReserve = userId != null && Model.SellerId != null && !isOwner
+                     && Model.Status == PUPalit.Models.ListingStatus.Available;
+    var isSaved = ViewData["IsSaved"] as bool? ?? false;
+    var isArchived = Model.ExpiresAt != null && Model.ExpiresAt <= DateTime.UtcNow;
+    var statusClass = Model.Status == PUPalit.Models.ListingStatus.Available ? "bg-success"
+                    : Model.Status.ToString() == "Reserved" ? "bg-warning text-dark" : "bg-secondary";
+    var photos = Model.Photos.OrderBy(p => p.Id).ToList();
+    var name = Model.Seller?.FullName;
+    var initial = string.IsNullOrWhiteSpace(name) ? "?" : name.Substring(0, 1).ToUpper();
 }
-
-@{
-    ViewData["Title"] = "Details";
-}
-
-<h1>Details</h1>
 
 @if (TempData["Message"] != null)
 {
-<div class="alert alert-success">@TempData["Message"]</div>
+    <div class="alert alert-success flash-toast" role="status">@TempData["Message"]</div>
 }
 
 @if (TempData["Error"] != null)
 {
-<div class="alert alert-danger">@TempData["Error"]</div>
+    <div class="alert alert-danger flash-toast" role="alert">@TempData["Error"]</div>
 }
 
-<div>
-    <h4>Listing</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Category)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Category!.Name)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.CourseSubject)
-        </dt>
-        <dd class="col-sm-10">
-            @(string.IsNullOrWhiteSpace(Model.CourseSubject) ? "Not specified" : Model.CourseSubject)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.MeetupLocationId)
-        </dt>
-        <dd class="col-sm-10">
-            @(Model.MeetupLocation?.Name ?? "No preference")
-        </dd>
-        <dt class="col-sm-2">
-            Seller
-        </dt>
-        <dd class="col-sm-10">
-            @if (Model.Seller != null)
+<a asp-action="Index" class="d-inline-block mb-2 text-decoration-none">&larr; Back to listings</a>
+
+<div class="d-flex justify-content-between align-items-start gap-3">
+    <h1 class="mb-2 text-break">@Model.Title</h1>
+    @if (userId != null && !isOwner)
+    {
+        <form asp-controller="Wishlist" asp-action="@(isSaved ? "Remove" : "Add")" method="post" class="mb-0">
+            <input type="hidden" name="listingId" value="@Model.Id" />
+            @if (isSaved)
             {
-            <a href="/Profile/@Model.Seller.ProfileHandle">@Model.Seller.FullName</a>
-            @if (Model.Seller.UserType == PUPalit.Models.UserType.Student && Model.Seller.EmailConfirmed)
-                {
-            <span class="badge bg-success ms-1">Verified Student</span>
-                }
+                <input type="hidden" name="fromDetails" value="true" />
+            }
+            <button type="submit" class="btn btn-sm text-nowrap @(isSaved ? "btn-danger" : "btn-outline-danger")">
+                @(isSaved ? "♥ Saved" : "♡ Save")
+            </button>
+        </form>
+    }
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <span class="pill">@Model.Category?.Name</span>
+    <span class="pill">Posted @Model.PostedAt.ToLocalTime().ToString("MMM d, yyyy")</span>
+    @if (Model.ItemType.ToString() == "Perishable")
+    {
+        <span class="pill">Perishable</span>
+    }
+</div>
+
+@* Row 1: photo and offer card, same height *@
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-7 d-flex flex-column">
+        <div class="gallery-stage">
+            @if (photos.Any())
+            {
+                <img id="mainPhoto" src="@photos[0].FilePath" alt="Photo of @Model.Title" />
             }
             else
             {
-            <span class="text-muted">Unknown</span>
+                <span class="text-muted">No photos uploaded yet</span>
             }
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Title)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Title)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Description)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Description)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Price)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Price)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Condition)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Condition)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.ItemType)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.ItemType)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.Status)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.Status)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.PostedAt)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.PostedAt)
-        </dd>
-    </dl>
+        </div>
+        @if (photos.Count > 1)
+        {
+            <div class="d-flex gap-2 mt-2 overflow-auto">
+                @foreach (var photo in photos)
+                {
+                    <button type="button" class="thumb" data-src="@photo.FilePath" aria-label="Show this photo">
+                        <img src="@photo.FilePath" alt="" />
+                    </button>
+                }
+            </div>
+        }
+    </div>
 
-    @* the listing's photos *@
-    @if (Model.Photos.Any())
-    {
-    <div class="d-flex flex-wrap gap-2 mb-3">
-        @foreach (var photo in Model.Photos)
-            {
-        <img src="@photo.FilePath" alt="Photo of @Model.Title" class="img-thumbnail" style="max-height: 200px;" />
-            }
+    <div class="col-12 col-lg-5">
+        <div class="card h-100" id="actionCard">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                    <span class="fs-2 fw-bold">&#8369;@Model.Price.ToString("N2")</span>
+                    <span>
+                        <span class="badge @statusClass">@Model.Status</span>
+                        @if (isArchived)
+                        {
+                            <span class="badge bg-warning text-dark">Archived</span>
+                        }
+                    </span>
+                </div>
+
+                @if (canReserve)
+                {
+                    <form asp-controller="Reservations" asp-action="Create" method="post" class="mb-3">
+                        <input type="hidden" name="listingId" value="@Model.Id" />
+                        <input type="text" name="note" maxlength="200" class="form-control mb-2"
+                               placeholder="Note for the seller (optional)" aria-label="Note for the seller" />
+                        <button type="submit" class="btn btn-primary w-100">Reserve for pickup</button>
+                    </form>
+                }
+
+                <partial name="_Offers" />
+
+                @if (Model.Status != PUPalit.Models.ListingStatus.Available)
+                {
+                    <div class="closed-notice flex-grow-1 mb-2">
+                        <div class="fs-5 fw-semibold">This item is @Model.Status.ToString().ToLower()</div>
+                        <div class="text-muted small">Reservations and new offers are closed.</div>
+                    </div>
+                }
+
+                <div class="mt-auto pt-2">
+                    <a asp-controller="Messages" asp-action="Index" asp-route-listingId="@Model.Id"
+                       class="btn btn-outline-primary w-100">@(isOwner ? "Messages" : "Message seller")</a>
+                    @if (canManage)
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-secondary w-100 mt-2">Edit listing</a>
+                    }
+                    <div class="text-center mt-3">
+                        <a id="reportLink" asp-controller="Reports" asp-action="Create" asp-route-listingId="@Model.Id"
+                           class="link-secondary small">Report this listing</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    }
 </div>
-@if (userId != null && Model?.SellerId != userId)
-{
-<form asp-controller="Wishlist" asp-action="Add" method="post" class="mb-3">
-    <input type="hidden" name="listingId" value="@Model?.Id" />
-    <button type="submit" class="btn btn-outline-danger btn-sm">&#9825; Save to wishlist</button>
-</form>
-}
-@if (userId != null && Model?.SellerId != null && Model.SellerId != userId && Model.Status == PUPalit.Models.ListingStatus.Available)
-{
-<form asp-controller="Reservations" asp-action="Create" method="post" class="mb-3">
-    <input type="hidden" name="listingId" value="@Model.Id" />
-    <div class="input-group" style="max-width: 500px;">
-        <input type="text" name="note" maxlength="200" class="form-control" placeholder="Note for the seller (optional)" />
-        <button type="submit" class="btn btn-primary">Reserve for pickup</button>
+
+@* Row 2: description and ratings, side by side *@
+<div class="row g-4 border-top pt-2">
+    <div class="col-12 col-lg-7">
+        <div class="meta-strip mb-4">
+            <div><small>Condition</small>@Model.Condition</div>
+            <div><small>Course/Subject</small>@(string.IsNullOrWhiteSpace(Model.CourseSubject) ? "Not specified" : Model.CourseSubject)</div>
+            <div><small>Meetup</small>@(Model.MeetupLocation?.Name ?? "No preference")</div>
+        </div>
+        <h5 class="fw-semibold mb-2">Description</h5>
+        <p class="description mb-0">@Model.Description</p>
     </div>
-</form>
-}
-<div>
-    @if (isAdmin || (userId != null && Model?.SellerId == userId))
-    {
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a>  <text>|</text>
-    }
-    <a asp-controller="Messages" asp-action="Index" asp-route-listingId="@Model?.Id">Messages</a> |
-    <a asp-controller="Offers" asp-action="Index" asp-route-listingId="@Model?.Id">Offers</a> |
-    <a asp-controller="Reports" asp-action="Create" asp-route-listingId="@Model?.Id">Report</a> |
-    <a asp-action="Index">Back to List</a>
+
+    <div class="col-12 col-lg-5">
+        <h5 class="fw-semibold mb-3">Seller ratings</h5>
+        <div class="d-flex align-items-center gap-3">
+            <div class="seller-avatar">@initial</div>
+            <div>
+                @if (Model.Seller != null)
+                {
+                    <a class="fw-semibold d-block" href="/Profile/@Model.Seller.ProfileHandle">@Model.Seller.FullName</a>
+                    @if (Model.Seller.UserType == PUPalit.Models.UserType.Student && Model.Seller.EmailConfirmed)
+                    {
+                        <span class="badge bg-success">Verified Student</span>
+                    }
+                }
+                else
+                {
+                    <span class="text-muted">Unknown seller</span>
+                }
+            </div>
+        </div>
+    </div>
 </div>
+
+@if (canReserve)
+{
+    <div class="mobile-bar d-lg-none">
+        <strong>&#8369;@Model.Price.ToString("N2")</strong>
+        <a href="#actionCard" class="btn btn-primary">Reserve</a>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.thumb').forEach(thumb => {
+            thumb.addEventListener('click', () => {
+                document.getElementById('mainPhoto').src = thumb.dataset.src;
+            });
+        });
+
+    </script>
+}

@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PUPalit.Data;
 using PUPalit.Models;
+using System.Security.Claims;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace PUPalit.Controllers
 {
@@ -28,48 +30,79 @@ namespace PUPalit.Controllers
         }
 
         // GET: Messages?listingId=5
-        public async Task<IActionResult> Index(int listingId)
+        private string Me => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+        // Opens the listing with the chat box showing
+        public IActionResult Index(int listingId) =>
+            RedirectToAction("Details", "Listings", new { id = listingId, chat = true });
+
+        public async Task<IActionResult> Thread(int listingId, string? buyerId)
         {
-            var listing = await _context.Listings.FindAsync(listingId);
-            if (listing == null)
+            var listing = await _context.Listings.Include(l => l.Seller)
+                .FirstOrDefaultAsync(l => l.Id == listingId);
+            if (listing == null) return NotFound();
+
+            var isSeller = listing.SellerId == Me;
+            if (!isSeller) buyerId = Me; // buyers only ever see their own chat
+
+            if (isSeller && buyerId == null)
             {
-                return NotFound();
+                var ids = _context.Messages.Where(m => m.ListingId == listingId).Select(m => m.BuyerId);
+                var buyers = await _context.Users.Where(u => ids.Contains(u.Id))
+                    .Select(u => new { id = u.Id, name = u.FullName }).ToListAsync();
+                return Json(new { title = listing.Title, buyers });
             }
 
-            ViewData["ListingId"] = listingId;
-            ViewData["ListingTitle"] = listing.Title;
-            return View(await _context.Messages
-                .Where(m => m.ListingId == listingId)
-                .OrderBy(m => m.SentAt)
-                .ToListAsync());
+            var rows = await _context.Messages
+                .Where(m => m.ListingId == listingId && m.BuyerId == buyerId)
+                .OrderBy(m => m.SentAt).ToListAsync();
+
+            var other = isSeller
+                ? (await _userManager.FindByIdAsync(buyerId!))?.FullName
+                : listing.Seller?.FullName;
+
+            return Json(new
+            {
+                title = listing.Title,
+                name = other ?? "Unknown",
+                buyerId,
+                isSeller,
+                messages = rows.Select(m => new
+                {
+                    body = m.Body,
+                    mine = m.SenderId == Me,
+                    sentAt = DateTime.SpecifyKind(m.SentAt, DateTimeKind.Utc)
+                })
+            });
         }
 
-        // POST: Messages/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("ListingId,Body")] Message message)
+        [EnableRateLimiting("spam-guard")]
+        public async Task<IActionResult> Send(int listingId, string? buyerId, string? body)
         {
-            var listing = await _context.Listings.FindAsync(message.ListingId);
-            if (listing == null)
-            {
-                return NotFound();
-            }
+            var listing = await _context.Listings.FindAsync(listingId);
+            if (listing == null) return NotFound();
 
-            message.SenderName = await CurrentNameAsync();
-            ModelState.Remove(nameof(Message.SenderName));
+            body = body?.Trim();
+            if (string.IsNullOrEmpty(body) || body.Length > 500) return BadRequest();
 
-            if (ModelState.IsValid)
-            {
-                message.SentAt = DateTime.UtcNow;
-                _context.Add(message);
-                await _context.SaveChangesAsync();
-            }
-            else
-            {
-                TempData["Error"] = "Please enter a message.";
-            }
+            if (listing.SellerId != Me) buyerId = Me;
+            // A seller can only reply to someone who already wrote
+            else if (!await _context.Messages.AnyAsync(m => m.ListingId == listingId && m.BuyerId == buyerId))
+                return Forbid();
 
-            return RedirectToAction(nameof(Index), new { listingId = message.ListingId });
+            _context.Messages.Add(new Message
+            {
+                ListingId = listingId,
+                BuyerId = buyerId,
+                SenderId = Me,
+                SenderName = await CurrentNameAsync(),
+                Body = body,
+                SentAt = DateTime.UtcNow
+            });
+            await _context.SaveChangesAsync();
+            return Ok();
         }
     }
 }

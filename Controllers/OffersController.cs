@@ -30,25 +30,10 @@ namespace PUPalit.Controllers
             return name.Length > 50 ? name[..50] : name;
         }
 
-        // GET: Offers?listingId=5
-        public async Task<IActionResult> Index(int listingId)
+        // GET: Offers?listingId=5 (offers now live on the listing page)
+        public IActionResult Index(int listingId)
         {
-            var listing = await _context.Listings.FindAsync(listingId);
-            if (listing == null)
-            {
-                return NotFound();
-            }
-
-            ViewData["ListingId"] = listingId;
-            ViewData["ListingTitle"] = listing.Title;
-            ViewData["ListingPrice"] = listing.Price;
-            ViewData["ListingStatus"] = listing.Status;
-            ViewData["SellerId"] = listing.SellerId;
-            ViewData["CurrentName"] = await CurrentNameAsync();
-            return View(await _context.Offers
-                .Where(o => o.ListingId == listingId)
-                .OrderByDescending(o => o.CreatedAt)
-                .ToListAsync());
+            return RedirectToAction("Details", "Listings", new { id = listingId });
         }
 
         // POST: Offers/Create

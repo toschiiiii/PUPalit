@@ -4,6 +4,10 @@ namespace PUPalit.Models;
 
 public class Message
 {
+
+    public string? BuyerId { get; set; }   
+    public string? SenderId { get; set; }  
+
     public int Id { get; set; }
 
     public int ListingId { get; set; }

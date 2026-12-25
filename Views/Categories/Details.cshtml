@@ -4,10 +4,8 @@
     ViewData["Title"] = "Details";
 }
 
-<h1>Details</h1>
-
 <div>
-    <h4>Category</h4>
+    <h4>Category Details</h4>
     <hr />
     <dl class="row">
         <dt class="col-sm-2">
@@ -18,9 +16,10 @@
         </dd>
     </dl>
 </div>
+
 <div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    <a asp-action="Edit" asp-route-id="@Model?.Id" class="btn btn-secondary">Edit</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
 </div>
 
 <h4 class="mt-4">Items in this category</h4>
@@ -30,16 +29,16 @@
 }
 @if (listings.Count == 0)
 {
-<p>No items yet.</p>
+    <p>No items yet.</p>
 }
 else
 {
-<ul>
-    @foreach (var item in listings)
-        {
-    <li>
-        <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id">@item.Title</a> (@item.Status)
-    </li>
-        }
-</ul>
+    <ul>
+        @foreach (var item in listings)
+            {
+        <li>
+            <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.Id">@item.Title</a> (@item.Status)
+        </li>
+            }
+    </ul>
 }
