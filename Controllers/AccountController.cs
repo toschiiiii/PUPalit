@@ -59,7 +59,7 @@ namespace PUPalit.Controllers
                 StudentId = studentId,
                 College = model.College,
                 Course = model.Course,
-                YearLevel = model.YearLevel,
+                YearLevel = model.YearLevel!.Value,
                 UserType = UserType.Student
             };
 

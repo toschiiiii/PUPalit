@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     document.querySelectorAll('input[type="password"]').forEach(function (input) {
         const group = document.createElement('div');
-        group.className = 'input-group';
+        group.className = 'input-group password-group';
         input.parentNode.insertBefore(group, input);
         group.appendChild(input);
 

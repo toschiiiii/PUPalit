@@ -3,85 +3,88 @@
     ViewData["Title"] = "Register";
 }
 
+
 <div class="row justify-content-center">
-    <div class="col-md-6">
+    <div class="col-md-8 col-lg-6 py-4">
         <h2>Create your account</h2>
-        <p class="text-muted">Only PUP students can register. Use your university webmail.</p>
+        <p class="text-muted">Use your university webmail.</p>
+
         <form asp-action="Register" method="post">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-            <div class="row">
-                <div class="col-md-6 mb-3">
+            <div class="row g-3">
+                <div class="col-md-6">
                     <label asp-for="FirstName" class="form-label"></label>
-                    <input asp-for="FirstName" class="form-control" /><span asp-validation-for="FirstName" class="text-danger"></span>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger"></span>
                 </div>
-                <div class="col-md-6 mb-3">
+                <div class="col-md-6">
                     <label asp-for="LastName" class="form-label"></label>
-                    <input asp-for="LastName" class="form-control" /><span asp-validation-for="LastName" class="text-danger"></span>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger"></span>
                 </div>
+
+                <div class="col-12">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" placeholder="name@iskolarngbayan.pup.edu.ph" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="StudentId" class="form-label"></label>
+                    <input asp-for="StudentId" class="form-control" placeholder="2023-00123-MN-0" />
+                    <div class="form-text">Format: 2023-00123-MN-0</div>
+                    <span asp-validation-for="StudentId" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="YearLevel" class="form-label"></label>
+                    <select asp-for="YearLevel" class="form-select">
+                        <option value="" selected disabled hidden>Select year level</option>
+                        <option value="1">1st year</option>
+                        <option value="2">2nd year</option>
+                        <option value="3">3rd year</option>
+                        <option value="4">4th year</option>
+                        <option value="5">5th year</option>
+                    </select>
+                    <span asp-validation-for="YearLevel" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="College" class="form-label"></label>
+                    <select asp-for="College" class="form-select">
+                        <option value="">Select your college</option>
+                        @foreach (var college in ProgramOption.Colleges)
+                        {
+                            <option value="@college">@college</option>
+                        }
+                    </select>
+                    <span asp-validation-for="College" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Course" class="form-label"></label>
+                    <select asp-for="Course" class="form-select">
+                        <option value="">Choose a college first</option>
+                    </select>
+                    <span asp-validation-for="Course" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Password" class="form-label"></label>
+                    <input asp-for="Password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                    <input asp-for="ConfirmPassword" class="form-control" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+                <div class="col-12 form-text mt-1">At least 8 characters with uppercase, lowercase, and a number.</div>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" placeholder="name@iskolarngbayan.pup.edu.ph" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="StudentId" class="form-label"></label>
-                <input asp-for="StudentId" class="form-control" placeholder="2023-00123-MN-0" />
-                <span asp-validation-for="StudentId" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="College" class="form-label"></label>
-                <select asp-for="College" class="form-select">
-                    <option value="">Select your college</option>
-                    @foreach (var college in ProgramOption.Colleges)
-                    {
-                        <option value="@college">@college</option>
-                    }
-                </select>
-                <span asp-validation-for="College" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Course" class="form-label"></label>
-                <select asp-for="Course" class="form-select">
-                    <option value="">Select your program</option>
-                </select>
-                <span asp-validation-for="Course" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="YearLevel" class="form-label"></label>
-                <select asp-for="YearLevel" class="form-select">
-                    <option value="1">1st year</option>
-                    <option value="2">2nd year</option>
-                    <option value="3">3rd year</option>
-                    <option value="4">4th year</option>
-                    <option value="5">5th year</option>
-                </select>
-                <span asp-validation-for="YearLevel" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger"></span>
-                <div class="form-text">At least 8 characters with uppercase, lowercase, and a number.</div>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="ConfirmPassword" class="form-label"></label>
-                <input asp-for="ConfirmPassword" class="form-control" />
-                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-            </div>
-
-            <div class="form-check mb-2">
+            <div class="form-check mt-3 mb-2">
                 <input asp-for="WantsToSell" class="form-check-input" />
                 <label asp-for="WantsToSell" class="form-check-label"></label>
             </div>
-
             <div class="form-check mb-3">
                 <input asp-for="AgreeToPrivacy" class="form-check-input" />
                 <label asp-for="AgreeToPrivacy" class="form-check-label">
@@ -92,8 +95,10 @@
                 <div><span asp-validation-for="AgreeToPrivacy" class="text-danger"></span></div>
             </div>
 
-            <button type="submit" class="btn btn-primary">Register</button>
-            <a asp-action="Login" class="btn btn-link">Already have an account?</a>
+            <button type="submit" class="btn btn-primary w-100">Register</button>
+            <div class="text-center mt-2">
+                <a asp-action="Login" class="btn btn-link">Already have an account?</a>
+            </div>
         </form>
     </div>
 </div>
@@ -106,14 +111,19 @@
         const programSelect = document.getElementById('Course');
 
         function fillPrograms(selected) {
-            programSelect.innerHTML = '<option value="">Select your program</option>';
-            (programsByCollege[collegeSelect.value] || []).forEach(function (p) {
+            const hint = collegeSelect.value ? 'Select your program' : 'Choose a college first';
+            programSelect.innerHTML = '';
+            const placeholder = new Option(hint, '', true, true);
+            placeholder.disabled = true;
+            placeholder.hidden = true;
+            programSelect.add(placeholder);
+            (programsByCollege[collegeSelect.value] || []).forEach(function(p) {
                 programSelect.add(new Option(p, p, false, p === selected));
             });
             programSelect.disabled = !collegeSelect.value;
         }
 
-        collegeSelect.addEventListener('change', function () { fillPrograms(''); });
+        collegeSelect.addEventListener('change', function() { fillPrograms(''); });
         fillPrograms(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Course)));
     </script>
 }
