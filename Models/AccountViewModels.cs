@@ -27,8 +27,8 @@ public class RegisterViewModel
     [Required, StringLength(100), Display(Name = "Program")]
     public string Course { get; set; } = string.Empty;
 
-    [Range(1, 5), Display(Name = "Year level")]
-    public int YearLevel { get; set; } = 1;
+    [Required(ErrorMessage = "Select your year level."), Range(1, 5), Display(Name = "Year level")]
+    public int? YearLevel { get; set; }
 
     [Required, DataType(DataType.Password)]
     public string Password { get; set; } = string.Empty;

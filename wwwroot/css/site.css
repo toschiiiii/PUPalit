@@ -977,3 +977,41 @@ main h4, main h5 {
         transition: none;
     }
 }
+
+
+.password-group {
+    position: relative;
+}
+
+    .password-group > .form-control {
+        border-radius: var(--bs-border-radius) !important;
+        padding-right: 3.25rem;
+    }
+
+    .password-group > .btn,
+    .password-group > .btn:hover,
+    .password-group > .btn:active {
+        position: absolute;
+        top: 50%;
+        right: .35rem;
+        transform: translateY(-50%);
+        z-index: 5;
+        margin: 0;
+        border: 0;
+        border-radius: 8px !important;
+        background: transparent;
+        box-shadow: none;
+        color: var(--pup-muted);
+    }
+
+        .password-group > .btn:hover {
+            color: var(--pup-maroon);
+        }
+
+        .password-group > .btn:focus-visible {
+            outline: 2px solid var(--pup-gold);
+        }
+
+.form-select option[hidden] {
+    display: none;
+}
