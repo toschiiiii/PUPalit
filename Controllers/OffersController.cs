@@ -49,6 +49,7 @@ namespace PUPalit.Controllers
             }
 
             offer.BuyerName = await CurrentNameAsync();
+            offer.BuyerId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             ModelState.Remove(nameof(Offer.BuyerName));
 
             if (!ModelState.IsValid)
