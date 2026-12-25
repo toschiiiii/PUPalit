@@ -20,7 +20,9 @@ namespace PUPalit.Controllers
         public async Task<IActionResult> Index()
         {
             return View(await _context.Reports
-                .Include(r => r.Listing)
+                .Include(r => r.Listing!).ThenInclude(l => l.Photos)
+                .Include(r => r.Listing!).ThenInclude(l => l.Category)
+                .Include(r => r.Listing!).ThenInclude(l => l.Seller)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync());
         }

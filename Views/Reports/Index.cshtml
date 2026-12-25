@@ -1,41 +1,136 @@
 @model IEnumerable<PUPalit.Models.Report>
-
-    @{
+@{
     ViewData["Title"] = "Reports";
-    }
-
-    <h1>Reports</h1>
-
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Listing</th>
-                <th>Reason</th>
-                <th>Date</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model) {
-            <tr>
-                <td>
-                    <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.ListingId">@item.Listing?.Title</a>
-                </td>
-                <td>
-                    @item.Reason
-                </td>
-                <td>
-                    @item.CreatedAt
-                </td>
-                <td>
-                    <form asp-action="Dismiss" asp-route-id="@item.Id" class="d-inline">
-                        <button type="submit" class="btn btn-secondary btn-sm">Dismiss</button>
-                    </form>
-                    <form asp-action="RemoveListing" asp-route-listingId="@item.ListingId" class="d-inline" onsubmit="return confirm('Remove this listing?');">
-                        <button type="submit" class="btn btn-danger btn-sm">Remove listing</button>
-                    </form>
-                </td>
-            </tr>
 }
-        </tbody>
-    </table>
+
+<h1>Reports</h1>
+
+<table class="table align-middle">
+    <thead>
+        <tr>
+            <th>Listing</th>
+            <th>Reason</th>
+            <th>Date</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            var listing = item.Listing;
+            var photo = listing?.Photos.OrderBy(p => p.Id).FirstOrDefault();
+
+            <tr>
+                <td>
+                    <a asp-controller="Listings" asp-action="Details" asp-route-id="@item.ListingId">@listing?.Title</a>
+                </td>
+                <td>@item.Reason</td>
+                <td>@item.CreatedAt</td>
+                <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-secondary btn-sm"
+                            data-bs-toggle="modal" data-bs-target="#dismissModal"
+                            data-report-id="@item.Id">
+                        Dismiss
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm"
+                            data-bs-toggle="modal" data-bs-target="#removeModal"
+                            data-report-id="@item.Id" data-listing-id="@item.ListingId">
+                        Remove listing
+                    </button>
+
+                    <template id="preview-@item.Id">
+                        <div class="text-start text-wrap text-break">
+                            @if (photo != null)
+                            {
+                                <img src="@photo.FilePath" alt="Photo of @listing!.Title"
+                                     class="w-100 rounded mb-3" style="height: 220px; object-fit: contain;" />
+                            }
+                            <h5 class="mb-1">@listing?.Title</h5>
+                            <p class="fw-bold mb-1">&#8369;@listing?.Price.ToString("N2")</p>
+                            <p class="small text-muted mb-2">
+                                @listing?.Category?.Name &middot; @listing?.Condition &middot; @listing?.Status
+                            </p>
+                            <p class="small mb-2">Seller: @(listing?.Seller?.FullName ?? "Unknown")</p>
+                            <p class="mb-3">@listing?.Description</p>
+                            <div class="alert alert-warning mb-0"><strong>Report reason:</strong> @item.Reason</div>
+                        </div>
+                    </template>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="modal fade" id="dismissModal" tabindex="-1" aria-labelledby="dismissHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h5 modal-title" id="dismissHeading">Dismiss report?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">The report will be deleted. The listing stays up.</div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="Dismiss" method="post" class="m-0">
+                    <input type="hidden" name="id" id="dismissId" />
+                    <button type="submit" class="btn btn-primary">Dismiss report</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="removeModal" tabindex="-1" aria-labelledby="removeHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h5 modal-title" id="removeHeading">Remove this listing?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="removePreview"></div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger"
+                        data-bs-toggle="modal" data-bs-target="#confirmRemoveModal">
+                    Remove listing
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmRemoveModal" tabindex="-1" aria-labelledby="confirmRemoveHeading" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 p-2">
+            <div class="modal-header border-0">
+                <h2 class="h5 modal-title text-danger" id="confirmRemoveHeading">Permanently delete listing?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                This listing will be <strong>permanently deleted</strong>. This cannot be undone.
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-action="RemoveListing" method="post" class="m-0">
+                    <input type="hidden" name="listingId" id="removeListingId" />
+                    <button type="submit" class="btn btn-danger">Delete permanently</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+            document.getElementById('dismissModal').addEventListener('show.bs.modal', e => {
+            document.getElementById('dismissId').value = e.relatedTarget.dataset.reportId;
+        });
+
+        document.getElementById('removeModal').addEventListener('show.bs.modal', e => {
+            const { reportId, listingId } = e.relatedTarget.dataset;
+            document.getElementById('removeListingId').value = listingId;
+            document.getElementById('removePreview').replaceChildren(
+                document.getElementById(`preview-${reportId}`).content.cloneNode(true));
+        });
+    </script>
+}
