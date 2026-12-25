@@ -29,10 +29,11 @@ namespace PUPalit.Controllers
         }
 
         // GET: Listings
+        // GET: Listings
         public async Task<IActionResult> Index()
         {
             var now = DateTime.UtcNow;
-            var query = _context.Listings.Include(l => l.Category).AsQueryable();
+            var query = _context.Listings.Include(l => l.Category).Include(l => l.Photos).AsQueryable();
 
             // Buyers and sellers only see active listings here
             if (!User.IsInRole("Admin"))
@@ -40,7 +41,7 @@ namespace PUPalit.Controllers
                 query = query.Where(l => l.ExpiresAt == null || l.ExpiresAt > now);
             }
 
-            return View(await query.ToListAsync());
+            return View(await query.OrderByDescending(l => l.PostedAt).ToListAsync());
         }
 
         // GET: Listings/Mine
@@ -52,6 +53,7 @@ namespace PUPalit.Controllers
 
             var myListings = await _context.Listings
                 .Include(l => l.Category)
+                .Include(l => l.Photos)
                 .Where(l => l.SellerId == userId)
                 .OrderByDescending(l => l.PostedAt) // newest first
                 .ToListAsync();
@@ -82,7 +84,6 @@ namespace PUPalit.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             ViewData["IsSaved"] = userId != null && await _context.WishlistItems
                 .AnyAsync(w => w.UserId == userId && w.ListingId == listing.Id);
-
 
             var offers = new List<Offer>();
             if (userId != null)
@@ -165,7 +166,6 @@ namespace PUPalit.Controllers
         }
 
         // POST: Listings/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
