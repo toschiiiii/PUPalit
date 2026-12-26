@@ -22,8 +22,13 @@ namespace PUPalit.Controllers
         }
 
         // GET: Categories
+        // GET: Categories
         public async Task<IActionResult> Index()
         {
+            ViewData["Listings"] = await _context.Listings
+                .OrderByDescending(l => l.PostedAt)
+                .ToListAsync();
+
             return View(await _context.Categories.ToListAsync());
         }
 
