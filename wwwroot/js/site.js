@@ -57,4 +57,31 @@ document.addEventListener('DOMContentLoaded', function () {
 
         group.appendChild(button);
     });
+
+    function setDropdownText(select, shorten) {
+        for (const option of select.options) {
+            if (!option.value) continue;
+            option.value = option.value;
+            const cut = shorten && option.selected && option.value.length > 25;
+            option.text = cut ? option.value.slice(0, 25) + '...' : option.value;
+        }
+    }
+
+    function shortenDropdowns() {
+        document.querySelectorAll('#College, #Course').forEach(select => setDropdownText(select, true));
+    }
+
+    function showFullText(event) {
+        const select = event.target.closest('#College, #Course');
+        if (select && event.target === select) setDropdownText(select, false);
+    }
+
+    document.addEventListener('pointerdown', showFullText);
+    document.addEventListener('keydown', showFullText);
+    document.addEventListener('change', shortenDropdowns);
+    document.addEventListener('focusout', event => {
+        const select = event.target.closest('#College, #Course');
+        if (select && !select.contains(event.relatedTarget)) setDropdownText(select, true);
+    });
+    window.addEventListener('load', shortenDropdowns);
 });
