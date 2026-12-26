@@ -57,4 +57,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
         group.appendChild(button);
     });
+
+    function shortenDropdowns() {
+        document.querySelectorAll('#College, #Course').forEach(select => {
+            for (const option of select.options) {
+                if (!option.value) continue;
+                option.value = option.value;
+                option.text = option.selected && option.value.length > 25 ? option.value.slice(0, 25) + '...' : option.value;
+            }
+        });
+    }
+    document.addEventListener('change', shortenDropdowns);
+    window.addEventListener('load', shortenDropdowns);
 });

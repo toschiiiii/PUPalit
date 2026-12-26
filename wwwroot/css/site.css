@@ -1254,3 +1254,9 @@ main h4, main h5 {
         font-size: 0.875rem;
     }
 }
+
+select.form-select {
+    white-space: normal;
+    height: auto;
+    text-align: left;
+}
