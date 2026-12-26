@@ -88,7 +88,8 @@
     {
         <li class="nav-item">
             <a class="nav-link @(Model.Tab == key ? "active" : "")" aria-current="@(Model.Tab == key ? "page" : null)"
-               asp-action="Index" asp-route-tab="@key">@label</a>
+               asp-controller="@(key == "looking" ? "LookingFor" : "Home")" asp-action="Index"
+               asp-route-tab="@(key == "looking" ? null : key)">@label</a>
         </li>
     }
 </ul>

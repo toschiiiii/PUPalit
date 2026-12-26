@@ -1254,3 +1254,12 @@ main h4, main h5 {
         font-size: 0.875rem;
     }
 }
+
+@media (min-width: 992px) and (min-height: 700px) {
+    .request-side {
+        position: sticky;
+        top: 1rem;
+        align-self: flex-start;
+    }
+}
+}
