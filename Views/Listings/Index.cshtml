@@ -11,7 +11,7 @@
 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
     <p class="text-muted mb-0 me-auto">@Model.Count() listing(s) found</p>
 
-    @if (User.IsInRole("Seller") || isAdmin)
+    @if (User.IsInRole("Seller"))
     {
         <a asp-action="Create" class="btn btn-primary">Create New</a>
         <a asp-action="Mine" class="btn btn-outline-primary">My Listings</a>

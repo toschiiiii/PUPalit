@@ -23,7 +23,7 @@ namespace PUPalit.Controllers
             {
                 return NotFound();
             }
-            
+
             var user = await _context.Users
                 .AsNoTracking()
                 .Include(u => u.SellerProfile)
@@ -33,13 +33,27 @@ namespace PUPalit.Controllers
                         .ThenInclude(z => z!.LagoonZone)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(u => u.ProfileHandle == profileHandle);
-            
+
             if (user == null)
             {
                 return NotFound();
             }
 
             var currentUserId = _userManager.GetUserId(User);
+
+            var isSeller = await _userManager.IsInRoleAsync(user, "Seller");
+
+            // Items buyers can still get: available and not expired
+            var now = DateTime.UtcNow;
+            var listings = await _context.Listings
+                .AsNoTracking()
+                .Include(l => l.Category)
+                .Include(l => l.Photos)
+                .Where(l => l.SellerId == user.Id
+                    && l.Status == ListingStatus.Available
+                    && (l.ExpiresAt == null || l.ExpiresAt > now))
+                .OrderByDescending(l => l.PostedAt)
+                .ToListAsync();
 
             var model = new PublicProfileViewModel
             {
@@ -52,8 +66,9 @@ namespace PUPalit.Controllers
                 ContactPreference = user.ContactPreference,
                 IsVerifiedStudent = user.UserType == UserType.Student && user.EmailConfirmed,
                 IsOwner = currentUserId != null && currentUserId == user.Id,
-                IsSeller = await _userManager.IsInRoleAsync(user, "Seller"),
-                SellerProfile = user.SellerProfile
+                IsSeller = isSeller,
+                SellerProfile = user.SellerProfile,
+                Listings = listings
             };
 
             return View(model);
@@ -73,6 +88,6 @@ namespace PUPalit.Controllers
         public bool IsOwner { get; set; }
         public bool IsSeller { get; set; }
         public SellerProfile? SellerProfile { get; set; }
-
+        public List<Listing> Listings { get; set; } = new();
     }
 }

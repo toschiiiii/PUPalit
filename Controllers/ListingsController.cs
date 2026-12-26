@@ -104,7 +104,7 @@ namespace PUPalit.Controllers
         }
 
         // GET: Listings/Create
-        [Authorize(Roles = "Seller,Admin")]
+        [Authorize(Roles = "Seller")]
         public IActionResult Create()
         {
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name");
@@ -131,6 +131,7 @@ namespace PUPalit.Controllers
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
+
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", listing.CategoryId);
             ViewData["MeetupLocationId"] = new SelectList(_context.MeetupLocations, "Id", "Name", listing.MeetupLocationId);
             return View(listing);
@@ -215,6 +216,9 @@ namespace PUPalit.Controllers
                 }
                 return RedirectToAction(nameof(Index));
             }
+
+            listing.Photos = await _context.ListingPhotos.Where(p => p.ListingId == id).ToListAsync();
+
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name", listing.CategoryId);
             ViewData["MeetupLocationId"] = new SelectList(_context.MeetupLocations, "Id", "Name", listing.MeetupLocationId);
             return View(listing);

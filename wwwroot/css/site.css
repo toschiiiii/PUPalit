@@ -1262,4 +1262,41 @@ main h4, main h5 {
         align-self: flex-start;
     }
 }
+
+.photo-x {
+    position: absolute;
+    right: -6px;
+    top: -6px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    background: rgb(113, 104, 104);
+    color: #fff;
+    font-size: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
+
+.photo-x {
+    font-size: 0; /* hides the text × */
+}
+
+    .photo-x::before,
+    .photo-x::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 12px;
+        height: 1.5px;
+        background: #fff;
+        transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    .photo-x::after {
+        transform: translate(-50%, -50%) rotate(-45deg);
+    }

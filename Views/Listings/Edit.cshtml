@@ -1,94 +1,224 @@
 @model PUPalit.Models.Listing
-
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit listing";
+    var photos = Model.Photos.OrderBy(p => p.Id).ToList();
+    var firstPhoto = photos.FirstOrDefault()?.FilePath;
 }
 
-<h4>Edit Listing</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<style>
+    .upload-area {
+        border: 2px dashed var(--bs-border-color);
+    }
+
+        .upload-area:focus-within {
+            border-color: var(--bs-primary);
+        }
+
+        .upload-area input {
+            opacity: 0;
+            cursor: pointer;
+        }
+</style>
+
+<div class="row justify-content-center g-4 py-4">
+    <div class="col-lg-6">
+        <h2>Edit listing</h2>
+        <p class="text-muted">Update your marketplace item.</p>
+
+        <form asp-action="Edit" method="post" enctype="multipart/form-data" id="editForm">
             <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
-                <input asp-for="Title" class="form-control" />
-                <span asp-validation-for="Title" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Price" class="control-label"></label>
-                <input asp-for="Price" class="form-control" />
-                <span asp-validation-for="Price" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CategoryId" class="control-label"></label>
-                <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId"></select>
-                <span asp-validation-for="CategoryId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CourseSubject" class="control-label"></label>
-                <input asp-for="CourseSubject" class="form-control" placeholder="Optional, e.g. BSCS or COMP 019" />
-                <span asp-validation-for="CourseSubject" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="MeetupLocationId" class="control-label"></label>
-                <select asp-for="MeetupLocationId" class="form-select" asp-items="ViewBag.MeetupLocationId">
-                    <option value="">No preference</option>
-                </select>
-                <span asp-validation-for="MeetupLocationId" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Condition" class="control-label"></label>
-                <select asp-for="Condition" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ItemCondition>()"></select>
-                <span asp-validation-for="Condition" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ItemType" class="control-label"></label>
-                <select asp-for="ItemType" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ItemType>()"></select>
-                <span asp-validation-for="ItemType" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Status" class="control-label"></label>
-                <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ListingStatus>()"></select>
-                <span asp-validation-for="Status" class="text-danger"></span>
-            </div>
             <input type="hidden" asp-for="PostedAt" />
-            <div class="form-group">
-                <label for="photos" class="control-label">Add photos (JPG, PNG or WEBP, up to 5 MB each, max 5 in total)</label>
-                <input type="file" id="photos" name="photos" class="form-control" multiple accept=".jpg,.jpeg,.png,.webp" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <section class="mb-4">
+                <h5 class="mb-3">Basic information</h5>
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div>
+                    <label asp-for="Price" class="form-label"></label>
+                    <div class="position-relative">
+                        <span class="position-absolute top-50 start-0 translate-middle-y ps-3" style="pointer-events: none; z-index: 1;">&#8369;</span>
+                        <input asp-for="Price" type="number" asp-format="{0:0.00}" step="0.01" min="0" max="100000" class="form-control" style="padding-left: 2.5rem;" />
+                    </div>
+                    <span asp-validation-for="Price" class="text-danger"></span>
+                </div>
+            </section>
+
+            <section class="mb-4">
+                <h5 class="mb-3">Classification</h5>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label asp-for="CategoryId" class="form-label"></label>
+                        <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId"></select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="CourseSubject" class="form-label"></label>
+                        <input asp-for="CourseSubject" class="form-control" placeholder="e.g. BSCS or COMP 019" />
+                        <span asp-validation-for="CourseSubject" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Condition" class="form-label"></label>
+                        <select asp-for="Condition" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ItemCondition>()"></select>
+                        <span asp-validation-for="Condition" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="ItemType" class="form-label">Item type</label>
+                        <select asp-for="ItemType" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ItemType>()"></select>
+                        <span asp-validation-for="ItemType" class="text-danger"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mb-4">
+                <h5 class="mb-3">Transaction details</h5>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label asp-for="MeetupLocationId" class="form-label"></label>
+                        <select asp-for="MeetupLocationId" class="form-select" asp-items="ViewBag.MeetupLocationId">
+                            <option value="">No preference</option>
+                        </select>
+                        <span asp-validation-for="MeetupLocationId" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<PUPalit.Models.ListingStatus>()"></select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mb-4">
+                <h5 class="mb-3">Listing photos</h5>
+                <div class="upload-area position-relative rounded text-center p-4">
+                    <strong class="d-block">Click or drop photos here</strong>
+                    <small class="text-muted">JPG, PNG or WEBP, up to 5 MB each, max 5 in total</small>
+                    <input type="file" id="photos" name="photos" multiple accept=".jpg,.jpeg,.png,.webp"
+                           class="position-absolute top-0 start-0 w-100 h-100" aria-label="Add photos" />
+                </div>
                 <span class="text-danger">@Html.ValidationMessage("photos")</span>
-            </div>
-            <div class="form-group d-flex gap-2 mt-3">
-                <input type="submit" value="Save" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-            </div>
-        </form>
-        @* Remove button for photos *@
-        @if (Model.Photos.Any())
-        {
-            <h5 class="mt-4">Current photos</h5>
-            <div class="d-flex flex-wrap gap-2">
-                @foreach (var photo in Model.Photos)
+                <div id="pvNewPhotos" class="d-flex flex-wrap gap-2 mt-2"></div>
+
+                @if (photos.Any())
                 {
-                    <div class="text-center">
-                        <img src="@photo.FilePath" alt="Photo of @Model.Title" class="img-thumbnail d-block mb-1" style="max-height: 120px;" />
-                        <form asp-action="DeletePhoto" asp-route-id="@photo.Id" method="post"
-                              onsubmit="return confirm('Remove this photo?');">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
-                        </form>
+                    <p class="form-label mt-3">Current photos</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var photo in photos)
+                        {
+                            <div class="position-relative">
+                                <img src="@photo.FilePath" alt="Photo of @Model.Title" class="img-thumbnail d-block" style="max-height: 100px;" />
+                                <button type="submit" form="deletePhoto-@photo.Id" class="photo-x" aria-label="Remove photo">&times;</button>
+                            </div>
+                        }
                     </div>
                 }
+            </section>
+
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Save</button>
             </div>
+        </form>
+
+        @foreach (var photo in photos)
+        {
+            <form asp-action="DeletePhoto" asp-route-id="@photo.Id" method="post" id="deletePhoto-@photo.Id"
+                  onsubmit="return confirm('Remove this photo?');"></form>
         }
     </div>
+
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const photoInput = document.getElementById('photos');
+        const previews = document.getElementById('pvNewPhotos');
+        const maxNew = 5 - @photos.Count; // room left after the current photos
+        let selected = [];
+        let photoUrls = [];
+
+        // No animation for users who turned motion off
+        const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250;
+
+        const sameFile = (a, b) =>
+            a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+
+        const fadeIn = element => element.animate(
+            [{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: 'scale(1)' }],
+            { duration, easing: 'ease-out' });
+
+        const fadeOut = element => element.animate(
+            [{ opacity: 1 }, { opacity: 0 }],
+            { duration, easing: 'ease', fill: 'forwards' }).finished;
+
+        function showSelected(message = '', added = []) {
+            // Put the full list back into the input so it gets uploaded
+            const data = new DataTransfer();
+            selected.forEach(file => data.items.add(file));
+            photoInput.files = data.files;
+
+            photoUrls.forEach(url => URL.revokeObjectURL(url));
+            photoUrls = selected.map(file => URL.createObjectURL(file));
+
+            previews.replaceChildren(...selected.map((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'position-relative';
+
+                const thumb = new Image(60, 60);
+                thumb.src = photoUrls[index];
+                thumb.alt = file.name;
+                thumb.className = 'rounded d-block';
+                thumb.style.objectFit = 'cover';
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'photo-x';
+                remove.textContent = '×';
+                remove.setAttribute('aria-label', 'Remove ' + file.name);
+                remove.addEventListener('click', async () => {
+                    remove.disabled = true;
+                    await fadeOut(item);
+                    selected = selected.filter(f => f !== file);
+                    showSelected();
+                });
+
+                item.append(thumb, remove);
+                if (added.includes(file)) fadeIn(item);
+                return item;
+            }));
+
+            if (message) {
+                const note = document.createElement('div');
+                note.className = 'text-danger w-100';
+                note.textContent = message;
+                previews.append(note);
+            }
+        }
+
+        photoInput.addEventListener('change', () => {
+            const added = [...photoInput.files].filter(file => !selected.some(s => sameFile(s, file)));
+            const combined = [...selected, ...added];
+            selected = combined.slice(0, maxNew);
+            showSelected(combined.length > maxNew ? 'You can have up to 5 photos in total.' : '', added);
+        });
+
+        // Current photos: fade out after the user confirms, then delete
+        document.querySelectorAll('form[id^="deletePhoto-"]').forEach(form => {
+            form.addEventListener('submit', async event => {
+                if (event.defaultPrevented) return; // user pressed Cancel
+                event.preventDefault();
+                await fadeOut(document.querySelector(`[form="${form.id}"]`).parentElement);
+                form.submit();
+            });
+        });
+    </script>
 }
