@@ -82,8 +82,8 @@
     </div>
 
     <div class="col-12 col-lg-5">
-        <div class="card h-100" id="actionCard">
-            <div class="card-body p-4 d-flex flex-column">
+        <div class="card" id="actionCard">
+            <div class="card-body p-4">
                 <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                     <span class="fs-2 fw-bold">&#8369;@Model.Price.ToString("N2")</span>
                     <span>
@@ -97,11 +97,15 @@
 
                 @if (canReserve)
                 {
-                    <form asp-controller="Reservations" asp-action="Create" method="post" class="mb-3">
+                    <form asp-controller="Reservations" asp-action="Create" method="post" class="mb-2">
                         <input type="hidden" name="listingId" value="@Model.Id" />
                         <input type="text" name="note" maxlength="200" class="form-control mb-2"
                                placeholder="Note for the seller (optional)" aria-label="Note for the seller" />
-                        <button type="submit" class="btn btn-primary w-100">Reserve for pickup</button>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary flex-fill">Reserve for pickup</button>
+                            <a asp-controller="Messages" asp-action="Index" asp-route-listingId="@Model.Id"
+                               class="btn btn-outline-primary flex-fill">Message seller</a>
+                        </div>
                     </form>
                 }
 
@@ -109,29 +113,28 @@
 
                 @if (Model.Status != PUPalit.Models.ListingStatus.Available)
                 {
-                    <div class="closed-notice flex-grow-1 mb-2">
+                    <div class="closed-notice mb-2">
                         <div class="fs-5 fw-semibold">This item is @Model.Status.ToString().ToLower()</div>
                         <div class="text-muted small">Reservations and new offers are closed.</div>
                     </div>
                 }
 
-                <div class="mt-auto pt-2">
+                @if (!canReserve)
+                {
                     <a asp-controller="Messages" asp-action="Index" asp-route-listingId="@Model.Id"
                        class="btn btn-outline-primary w-100">@(isOwner ? "Messages" : "Message seller")</a>
-                    @if (canManage)
-                    {
-                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-secondary w-100 mt-2">Edit listing</a>
-                    }
-                    <div class="text-center mt-3">
-                        <a id="reportLink" asp-controller="Reports" asp-action="Create" asp-route-listingId="@Model.Id"
-                           class="link-secondary small">Report this listing</a>
-                    </div>
+                }
+                @if (canManage)
+                {
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-secondary w-100 mt-2">Edit listing</a>
+                }
+                <div class="text-center mt-3">
+                    <a id="reportLink" asp-controller="Reports" asp-action="Create" asp-route-listingId="@Model.Id"
+                       class="link-secondary small">Report this listing</a>
                 </div>
             </div>
         </div>
     </div>
-</div>
-
 @* Row 2: description and ratings, side by side *@
 <div class="row g-4 border-top pt-2">
     <div class="col-12 col-lg-7">

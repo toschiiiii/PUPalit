@@ -14,7 +14,7 @@ public class SellerDirectoryController : Controller
 
     // List all sellers, and filter by category and sellingToday status
     [HttpGet]
-    public async Task<IActionResult> Index(List<int>? categoryIds, bool sellingToday)
+    public async Task<IActionResult> Index(List<int>? categoryIds, bool sellingToday, string? q)
     {
         var today = SellerProfile.PhilippineToday();
         var selectedIds = categoryIds ?? new List<int>();
@@ -30,6 +30,16 @@ public class SellerDirectoryController : Controller
         {
             query = query.Where(s => s.SellingTodayDate == today);
         }
+
+        // Search by shop name, description or category
+        var search = q?.Trim();
+        if (!string.IsNullOrEmpty(search))
+        {
+            query = query.Where(s => s.ShopName.Contains(search)
+                || (s.Description != null && s.Description.Contains(search))
+                || s.Categories.Any(c => c.Name.Contains(search)));
+        }
+        ViewData["Search"] = search;
 
         var profiles = await query
             .Include(s => s.Seller)

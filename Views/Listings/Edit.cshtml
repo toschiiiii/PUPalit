@@ -44,7 +44,10 @@
                 </div>
                 <div>
                     <label asp-for="Price" class="form-label"></label>
-                    <input asp-for="Price" class="form-control" />
+                    <div class="position-relative">
+                        <span class="position-absolute top-50 start-0 translate-middle-y ps-3" style="pointer-events: none; z-index: 1;">&#8369;</span>
+                        <input asp-for="Price" type="number" asp-format="{0:0.00}" step="0.01" min="0" max="100000" class="form-control" style="padding-left: 2.5rem;" />
+                    </div>
                     <span asp-validation-for="Price" class="text-danger"></span>
                 </div>
             </section>
@@ -110,9 +113,9 @@
                     <div class="d-flex flex-wrap gap-2">
                         @foreach (var photo in photos)
                         {
-                            <div class="text-center">
-                                <img src="@photo.FilePath" alt="Photo of @Model.Title" class="img-thumbnail d-block mb-1" style="max-height: 100px;" />
-                                <button type="submit" form="deletePhoto-@photo.Id" class="btn btn-sm btn-outline-danger">Remove</button>
+                            <div class="position-relative">
+                                <img src="@photo.FilePath" alt="Photo of @Model.Title" class="img-thumbnail d-block" style="max-height: 100px;" />
+                                <button type="submit" form="deletePhoto-@photo.Id" class="photo-x" aria-label="Remove photo">&times;</button>
                             </div>
                         }
                     </div>
@@ -132,65 +135,90 @@
         }
     </div>
 
-    <div class="col-lg-4">
-        <div class="sticky-lg-top" style="top: 1rem; z-index: 1;">
-            <h2>Listing preview</h2>
-            <p class="invisible d-none d-lg-block" aria-hidden="true">&nbsp;</p>
-            <div class="card overflow-hidden">
-                <img id="pvImage" src="@firstPhoto" data-saved="@firstPhoto" alt="Item photo"
-                     class="card-img-top @(firstPhoto == null ? "d-none" : "")" style="height: 220px; object-fit: cover;" />
-                <div id="pvNoImage" class="text-muted text-center py-5 border-bottom @(firstPhoto != null ? "d-none" : "")">No photo</div>
-                <div class="card-body text-break">
-                    <h5 id="pvTitle"></h5>
-                    <p id="pvPrice" class="fw-bold fs-4"></p>
-                    <p id="pvMeta" class="small text-muted"></p>
-                    <p id="pvDescription" class="mb-0" style="white-space: pre-line;"></p>
-                </div>
-            </div>
-            <p class="small text-muted mt-3">Preview updates as you type</p>
-        </div>
-    </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        const byId = id => document.getElementById(id);
-        const selected = id => byId(id).selectedOptions[0]?.text ?? '';
-        const photoInput = byId('photos');
+        const photoInput = document.getElementById('photos');
+        const previews = document.getElementById('pvNewPhotos');
+        const maxNew = 5 - @photos.Count; // room left after the current photos
+        let selected = [];
         let photoUrls = [];
 
-        function updatePreview() {
-            const price = Number(byId('Price').value.replace(/,/g, '')) || 0;
-            byId('pvTitle').textContent = byId('Title').value.trim() || 'Untitled';
-            byId('pvPrice').textContent = '₱' + price.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            byId('pvMeta').textContent = `${selected('CategoryId')} · ${selected('Status')}`;
-            byId('pvDescription').textContent = byId('Description').value;
-        }
+        // No animation for users who turned motion off
+        const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250;
 
-        function updatePhotos() {
+        const sameFile = (a, b) =>
+            a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+
+        const fadeIn = element => element.animate(
+            [{ opacity: 0, transform: 'scale(0.8)' }, { opacity: 1, transform: 'scale(1)' }],
+            { duration, easing: 'ease-out' });
+
+        const fadeOut = element => element.animate(
+            [{ opacity: 1 }, { opacity: 0 }],
+            { duration, easing: 'ease', fill: 'forwards' }).finished;
+
+        function showSelected(message = '', added = []) {
+            // Put the full list back into the input so it gets uploaded
+            const data = new DataTransfer();
+            selected.forEach(file => data.items.add(file));
+            photoInput.files = data.files;
+
             photoUrls.forEach(url => URL.revokeObjectURL(url));
-            photoUrls = [...photoInput.files].map(file => URL.createObjectURL(file));
+            photoUrls = selected.map(file => URL.createObjectURL(file));
 
-            const image = byId('pvImage');
-            const source = image.dataset.saved || photoUrls[0];
-            if (source) image.src = source;
-            image.classList.toggle('d-none', !source);
-            byId('pvNoImage').classList.toggle('d-none', !!source);
+            previews.replaceChildren(...selected.map((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'position-relative';
 
-            byId('pvNewPhotos').replaceChildren(...photoUrls.map(url => {
                 const thumb = new Image(60, 60);
-                thumb.src = url;
-                thumb.alt = 'New photo';
-                thumb.className = 'rounded';
+                thumb.src = photoUrls[index];
+                thumb.alt = file.name;
+                thumb.className = 'rounded d-block';
                 thumb.style.objectFit = 'cover';
-                return thumb;
+
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.className = 'photo-x';
+                remove.textContent = '×';
+                remove.setAttribute('aria-label', 'Remove ' + file.name);
+                remove.addEventListener('click', async () => {
+                    remove.disabled = true;
+                    await fadeOut(item);
+                    selected = selected.filter(f => f !== file);
+                    showSelected();
+                });
+
+                item.append(thumb, remove);
+                if (added.includes(file)) fadeIn(item);
+                return item;
             }));
+
+            if (message) {
+                const note = document.createElement('div');
+                note.className = 'text-danger w-100';
+                note.textContent = message;
+                previews.append(note);
+            }
         }
 
-        byId('editForm').addEventListener('input', updatePreview);
-        byId('editForm').addEventListener('change', updatePreview);
-        photoInput.addEventListener('change', updatePhotos);
-        updatePreview();
+        photoInput.addEventListener('change', () => {
+            const added = [...photoInput.files].filter(file => !selected.some(s => sameFile(s, file)));
+            const combined = [...selected, ...added];
+            selected = combined.slice(0, maxNew);
+            showSelected(combined.length > maxNew ? 'You can have up to 5 photos in total.' : '', added);
+        });
+
+        // Current photos: fade out after the user confirms, then delete
+        document.querySelectorAll('form[id^="deletePhoto-"]').forEach(form => {
+            form.addEventListener('submit', async event => {
+                if (event.defaultPrevented) return; // user pressed Cancel
+                event.preventDefault();
+                await fadeOut(document.querySelector(`[form="${form.id}"]`).parentElement);
+                form.submit();
+            });
+        });
     </script>
-}   
+}

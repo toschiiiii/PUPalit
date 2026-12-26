@@ -104,7 +104,7 @@ namespace PUPalit.Controllers
         }
 
         // GET: Listings/Create
-        [Authorize(Roles = "Seller,Admin")]
+        [Authorize(Roles = "Seller")]
         public IActionResult Create()
         {
             ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "Name");
